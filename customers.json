@@ -1,0 +1,12 @@
+{
+  "customers": [
+    {
+      "id": "225367c6154e",
+      "name": "nopal-sys",
+      "pass": "a86c92fc20406cdb:be9fbb0f5aa9ed00e34dba25fb1efd8c97ad603223fdaed15851651fe94ad82d",
+      "phone": "082313207373",
+      "token": "d6685e6bcb6b05574c25fdf6",
+      "createdAt": 1795924840726
+    }
+  ]
+}

@@ -840,6 +840,444 @@ dialog::backdrop {
   color: var(--ink);
   box-shadow: none;
 }
+
+/* ===== CUSTOMER: SAPAAN, PESANAN SAYA, KERANJANG, HALAMAN PEMESANAN ===== */
+
+[hidden] {
+  display: none !important;
+}
+
+#hello {
+  position: absolute;
+  z-index: 1000;
+  top: 70px;
+  left: 12px;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 170px);
+  background: #fff;
+  color: var(--navy);
+  font: 700 13px var(--font);
+  padding: 8px 14px;
+  border-radius: 999px;
+  box-shadow: 0 6px 20px rgba(27,31,107,.18);
+  animation: pop .3s cubic-bezier(.2,1.1,.4,1);
+}
+
+#hello i {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px var(--ok-bg);
+}
+
+#helloName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#myOrdBtn {
+  position: absolute;
+  z-index: 1000;
+  top: 70px;
+  right: 12px;
+  display: none;
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+body.cust #hello {
+  display: flex;
+}
+
+body.cust #myOrdBtn {
+  display: inline-flex;
+}
+
+body.cust .leaflet-top.leaflet-left {
+  top: 112px;
+}
+
+@media (min-width: 760px) {
+  body.cust #panel {
+    top: 122px;
+    max-height: calc(100% - 140px);
+  }
+}
+
+.m-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex: none;
+}
+
+.m-stock {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ok);
+}
+
+.m-stock.low {
+  color: #B27B00;
+}
+
+.m-stock.zero {
+  color: var(--red-d);
+}
+
+.row.pick {
+  cursor: pointer;
+}
+
+.row.sel {
+  background: #fff;
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px rgba(227,30,36,.1);
+}
+
+.qty {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.qty b {
+  min-width: 18px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.qty button {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--red);
+  color: #fff;
+  font: 800 17px/1 var(--font);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0 0 2px;
+}
+
+.qty button.minus {
+  background: var(--navy-l);
+  color: var(--navy);
+}
+
+.ord-bar {
+  position: sticky;
+  bottom: -18px;
+  margin: 10px -18px -18px;
+  padding: 12px 18px 18px;
+  background: linear-gradient(180deg, rgba(255,255,255,0), #fff 30%);
+}
+
+.ord-bar button {
+  width: 100%;
+  padding: 14px 18px;
+  font-size: 14.5px;
+}
+
+.tabs {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  margin-bottom: 14px;
+  background: var(--cream);
+  border-radius: 14px;
+}
+
+.tabs button {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  padding: 9px;
+  border-radius: 11px;
+  font: 700 13px var(--font);
+  color: var(--mut);
+  cursor: pointer;
+}
+
+.tabs button.on {
+  background: #fff;
+  color: var(--red-d);
+  box-shadow: 0 2px 8px rgba(27,31,107,.12);
+}
+
+.fld small {
+  display: block;
+  margin-top: 4px;
+  font-size: 11.5px;
+}
+
+.ov-page {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--cream);
+  animation: sheetUp .25s ease;
+}
+
+.op-wrap {
+  max-width: 520px;
+  margin: 0 auto;
+  padding-bottom: 36px;
+}
+
+.op-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 16px 20px;
+  color: #fff;
+  border-radius: 0 0 26px 26px;
+  box-shadow: 0 10px 30px rgba(227,30,36,.25);
+  background:
+    radial-gradient(circle at 1px 1px, rgba(255,255,255,.16) 1.4px, transparent 0) 0 0 / 12px 12px,
+    linear-gradient(135deg, var(--red), var(--red-d));
+}
+
+.op-hero h3 {
+  font-size: 20px;
+}
+
+.op-hero p {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: rgba(255,255,255,.9);
+}
+
+.op-back {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0,0,0,.22);
+  color: #fff;
+  font: 800 24px/1 var(--font);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0 0 3px;
+}
+
+.op-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 14px 0;
+}
+
+.op-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 16px;
+  box-shadow: 0 6px 20px rgba(27,31,107,.06);
+}
+
+.op-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  font-size: 14px;
+}
+
+.op-row > span:first-child {
+  color: var(--mut);
+}
+
+.op-row > span:last-child {
+  font-weight: 700;
+  text-align: right;
+}
+
+.op-row.it > span:first-child {
+  color: var(--ink);
+}
+
+.op-total {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 2px dashed var(--line);
+  font-size: 15px;
+}
+
+.op-total > span:first-child {
+  color: var(--navy);
+  font-weight: 800;
+}
+
+.op-total > span:last-child {
+  color: var(--red-d);
+  font-weight: 800;
+}
+
+.pay-opt {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 16px;
+  text-align: left;
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+  color: var(--ink);
+  font: 800 15px var(--font);
+  cursor: pointer;
+  transition: border-color .15s, transform .15s;
+}
+
+.pay-opt:hover {
+  border-color: var(--red);
+  transform: translateY(-1px);
+}
+
+.pay-opt small {
+  display: block;
+  font-weight: 500;
+  font-size: 12.5px;
+  color: var(--mut);
+}
+
+.pay-ic {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--red-l);
+  color: var(--red);
+}
+
+.pay-ic svg {
+  width: 26px;
+  height: 26px;
+}
+
+.qris-img {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  margin: 12px auto 0;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
+.bank-box {
+  margin-top: 10px;
+  padding: 14px;
+  border-radius: 16px;
+  text-align: center;
+  background: var(--navy-l);
+}
+
+.bank-no {
+  margin: 4px 0;
+  font: 800 26px var(--font);
+  letter-spacing: 1px;
+  color: var(--navy);
+  word-break: break-all;
+}
+
+.bank-nm {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.file-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px;
+  border-radius: 14px;
+  border: 2px dashed var(--navy);
+  background: var(--navy-l);
+  color: var(--navy);
+  font: 800 14px var(--font);
+  cursor: pointer;
+}
+
+.proof-prev {
+  margin-top: 10px;
+  text-align: center;
+}
+
+.proof-prev img {
+  max-width: 100%;
+  max-height: 260px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+
+.op-save {
+  width: 100%;
+  padding: 15px;
+  font-size: 15px;
+}
+
+.op-save:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.ord-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.ord-code {
+  font-size: 16px;
+  letter-spacing: .5px;
+  color: var(--navy);
+}
+
+.st-badge {
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.st-badge.selesai {
+  background: var(--navy-l);
+  color: var(--navy);
+}
+
+.ord-hint {
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: #FFF3C4;
+  color: #7A5F00;
+}
 </style>
 </head>
 
@@ -980,6 +1418,69 @@ dialog::backdrop {
     </div>
   </form>
 </dialog>
+
+
+<!-- SAPAAN CUSTOMER (pojok kiri atas peta) -->
+<div id="hello"><i></i><span id="helloName"></span></div>
+
+<!-- PANEL "PESANAN SAYA" (pojok kanan atas) -->
+<button class="chip" id="myOrdBtn" onclick="openMyOrders()">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 7h12l-1 13H7z"/>
+    <path d="M9 7a3 3 0 0 1 6 0"/>
+  </svg>
+  <span>Pesanan Saya</span>
+</button>
+
+<!-- DIALOG BUAT AKUN / MASUK CUSTOMER -->
+<dialog id="cdlg">
+  <form id="cForm">
+    <div class="dlg-hero">
+      <div class="c-ava">
+        <img src="gerobak.png" alt="">
+      </div>
+      <div>
+        <h3>Akun Customer</h3>
+        <p>Buat akun atau masuk untuk memesan kopi.</p>
+      </div>
+    </div>
+
+    <div class="dlg-body">
+      <div class="tabs">
+        <button type="button" id="tabReg" class="on" onclick="setCmode('register')">Buat Akun</button>
+        <button type="button" id="tabLog" onclick="setCmode('login')">Masuk</button>
+      </div>
+
+      <label class="fld">
+        <span>Nama</span>
+        <input id="cn" placeholder="contoh: nopal-sys" autocomplete="username"
+               autocapitalize="none" autocorrect="off" spellcheck="false" required>
+        <small class="mut" id="cnHint">Format: nama-3 huruf, contoh: nopal-sys, yono-tbt, roy-bty</small>
+      </label>
+
+      <label class="fld">
+        <span>Password</span>
+        <input id="cp" type="password" placeholder="Masukkan password" autocomplete="current-password" required>
+      </label>
+
+      <label class="fld" id="cphoneWrap">
+        <span>Nomor Telepon</span>
+        <input id="ct" type="tel" inputmode="tel" placeholder="contoh: 081234567890" autocomplete="tel">
+      </label>
+
+      <p id="cerr" class="err"></p>
+
+      <div class="dlg-actions">
+        <button class="s" type="button" onclick="closeCust()">Batal</button>
+        <button class="s p" type="submit" id="cSubmit">Buat Akun</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<!-- HALAMAN PEMESANAN & PESANAN SAYA -->
+<div id="ordPage" class="ov-page" hidden></div>
+<div id="myOrdPage" class="ov-page" hidden></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
@@ -1309,8 +1810,14 @@ function render(force) {
 
 function detail(c) {
 
+  // keranjang dikosongkan kalau pindah ke gerobak lain
+  if (basketCart !== c.id) {
+    basket = {};
+    basketCart = c.id;
+  }
+
   const items = [...(c.menu || [])].sort(
-    (a, b) => (a.available === false) - (b.available === false)
+    (a, b) => isSold(a) - isSold(b)
   );
 
   let h = `<div class="c-head">
@@ -1341,7 +1848,8 @@ function detail(c) {
 
     </div>
 
-    <div class="sec-title">Menu tersedia</div>`;
+    <div class="sec-title">Menu tersedia</div>
+    <div class="mut" style="margin:-2px 2px 10px">Ketuk menu untuk memesan</div>`;
 
   if (!items.length) {
 
@@ -1360,9 +1868,13 @@ function detail(c) {
         ? `<img class="m-img" src="${m.image}" alt="">`
         : `<span class="m-img ph">☕</span>`;
 
-      const sold = m.available === false;
+      const stock = m.stock > 0 ? m.stock : 0;
+      const sold = isSold(m);
+      const q = sold ? 0 : Math.min(basket[m.id] || 0, stock);
 
-      h += `<div class="row${sold ? ' soldout' : ''}">
+      if (q) basket[m.id] = q; else delete basket[m.id];
+
+      h += `<div class="row${sold ? ' soldout' : ' pick'}${q ? ' sel' : ''}"${sold ? '' : ` onclick="pickItem('${m.id}')"`}>
 
         <span class="m-left">
 
@@ -1370,18 +1882,41 @@ function detail(c) {
 
           <span class="m-name">
             ${esc(m.name)}
+            <small class="m-stock${stock === 0 ? ' zero' : (stock <= 3 ? ' low' : '')}">Sisa stok: ${stock}</small>
             ${sold ? '<small class="m-sold">habis terjual</small>' : ''}
           </span>
 
         </span>
 
-        <span class="m-price">
-          ${rp(m.price)}
+        <span class="m-right">
+
+          <span class="m-price">
+            ${rp(m.price)}
+          </span>
+
+          ${q ? `<span class="qty">
+            <button class="minus" onclick="event.stopPropagation(); stepQty('${m.id}', -1)" aria-label="Kurangi">−</button>
+            <b>${q}</b>
+            <button onclick="event.stopPropagation(); stepQty('${m.id}', 1)" aria-label="Tambah">+</button>
+          </span>` : ''}
+
         </span>
 
       </div>`;
 
     });
+
+    const nItem = Object.values(basket).reduce((a, b) => a + b, 0);
+
+    if (nItem) {
+
+      const total = items.reduce((s, m) => s + (basket[m.id] || 0) * m.price, 0);
+
+      h += `<div class="ord-bar">
+        <button class="s p" onclick="startOrder()">Pesan · ${nItem} item · ${rp(total)}</button>
+      </div>`;
+
+    }
 
   }
 
@@ -1508,6 +2043,501 @@ $('loginForm').onsubmit = async e => {
 
 };
 
+// ---------- CUSTOMER: AKUN, KERANJANG, PEMESANAN, PESANAN SAYA ----------
+
+let ctoken = localStorage.getItem('ctoken'); // token customer (terpisah dari token abang/admin)
+let cust = null;                             // { name, phone } kalau sudah login
+let basket = {};                             // { idMenu: qty } milik gerobak yang sedang dibuka
+let basketCart = null;
+let pendingPick = null;
+let ord = null;                              // data pesanan yang sedang diproses
+let payInfo = null;
+let cmode = 'register';
+
+const isSold = m => m.available === false || !(m.stock > 0);
+
+const payLabel = m => m === 'qris' ? 'QRIS' : 'Transfer Bank BCA';
+
+const fmtDT = t => new Date(t).toLocaleString('id-ID', {
+  day: 'numeric', month: 'long', year: 'numeric',
+  hour: '2-digit', minute: '2-digit'
+});
+
+async function capi(method, url, body) {
+
+  const r = await fetch(url, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(ctoken ? { Authorization: 'Bearer ' + ctoken } : {})
+    },
+    body: body ? JSON.stringify(body) : undefined
+  });
+
+  const data = await r.json().catch(() => ({}));
+
+  if (!r.ok) {
+    const err = new Error(data.error || 'Terjadi kesalahan');
+    err.status = r.status;
+    throw err;
+  }
+
+  return data;
+
+}
+
+function applyCust() {
+
+  document.body.classList.toggle('cust', !!cust);
+
+  $('helloName').textContent = cust ? 'Hai, ' + cust.name + '!' : '';
+
+}
+
+async function loadCustomer() {
+
+  if (!ctoken) return;
+
+  try {
+
+    cust = await capi('GET', '/api/customer/me');
+
+  } catch (e) {
+
+    if (e.status === 401) {
+      ctoken = null;
+      cust = null;
+      localStorage.removeItem('ctoken');
+    }
+
+  }
+
+  applyCust();
+
+}
+
+// ----- Dialog buat akun / masuk customer -----
+
+function setCmode(m) {
+
+  cmode = m;
+
+  $('tabReg').classList.toggle('on', m === 'register');
+  $('tabLog').classList.toggle('on', m === 'login');
+
+  $('cphoneWrap').hidden = m === 'login';
+  $('cnHint').hidden = m === 'login';
+  $('ct').required = m === 'register';
+
+  $('cSubmit').textContent = m === 'register' ? 'Buat Akun' : 'Masuk';
+  $('cp').autocomplete = m === 'register' ? 'new-password' : 'current-password';
+  $('cerr').textContent = '';
+
+}
+
+function closeCust() {
+
+  pendingPick = null;
+  $('cdlg').close();
+
+}
+
+$('cForm').onsubmit = async e => {
+
+  e.preventDefault();
+
+  $('cerr').textContent = '';
+
+  try {
+
+    const body = { name: $('cn').value.trim(), password: $('cp').value };
+
+    if (cmode === 'register') body.phone = $('ct').value.trim();
+
+    const r = await capi(
+      'POST',
+      cmode === 'register' ? '/api/customer/register' : '/api/customer/login',
+      body
+    );
+
+    ctoken = r.token;
+    localStorage.setItem('ctoken', ctoken);
+
+    cust = { name: r.name, phone: r.phone };
+
+    applyCust();
+
+    $('cdlg').close();
+    $('cp').value = '';
+
+    render(true);
+
+    if (pendingPick) {
+      const id = pendingPick;
+      pendingPick = null;
+      pickItem(id);
+    }
+
+  } catch (err) {
+
+    $('cerr').textContent = err.message;
+
+  }
+
+};
+
+// ----- Pilih menu & qty -----
+
+function pickItem(id) {
+
+  if (!cust) {
+
+    pendingPick = id;
+    setCmode('register');
+    $('cdlg').showModal();
+    return;
+
+  }
+
+  const c = carts.find(x => x.id === selId);
+  const m = c && (c.menu || []).find(x => x.id === id);
+
+  if (!m || isSold(m)) return;
+
+  if (!basket[id]) basket[id] = 1;
+
+  render(true);
+
+}
+
+function stepQty(id, d) {
+
+  const c = carts.find(x => x.id === selId);
+  const m = c && (c.menu || []).find(x => x.id === id);
+
+  if (!m) return;
+
+  const n = Math.max(0, Math.min((basket[id] || 0) + d, m.stock > 0 ? m.stock : 0));
+
+  if (n) basket[id] = n; else delete basket[id];
+
+  render(true);
+
+}
+
+// ----- Halaman pemesanan: pilih metode bayar -> detail -> kirim bukti -> simpan -----
+
+const ordTotal = () => ord.items.reduce((s, i) => s + i.price * i.qty, 0);
+
+function ordHero(title, sub, back) {
+
+  return `<div class="op-hero">
+    <button class="op-back" onclick="${back}" aria-label="Kembali">‹</button>
+    <div class="c-ava"><img src="gerobak.png" alt=""></div>
+    <div><h3>${title}</h3><p>${sub}</p></div>
+  </div>`;
+
+}
+
+async function startOrder() {
+
+  const c = carts.find(x => x.id === selId);
+
+  if (!c || !cust) return;
+
+  const items = (c.menu || [])
+    .filter(m => basket[m.id])
+    .map(m => ({ id: m.id, name: m.name, price: m.price, qty: basket[m.id] }));
+
+  if (!items.length) return;
+
+  try {
+    payInfo = await capi('GET', '/api/payment-info');
+  } catch (e) {
+    return alert(e.message);
+  }
+
+  ord = { cartId: c.id, cartName: c.name, items, method: null, file: null, preview: null, orderedAt: new Date() };
+
+  renderOrd();
+
+  $('ordPage').hidden = false;
+  $('ordPage').scrollTop = 0;
+
+}
+
+function closeOrd() {
+
+  if (ord && ord.preview) URL.revokeObjectURL(ord.preview);
+
+  ord = null;
+  $('ordPage').hidden = true;
+  $('ordPage').innerHTML = '';
+
+}
+
+function setMethod(m) {
+
+  ord.method = m;
+  renderOrd();
+  $('ordPage').scrollTop = 0;
+
+}
+
+function backOrd() {
+
+  ord.method = null;
+  renderOrd();
+
+}
+
+function renderOrd() {
+
+  if (!ord) return;
+
+  const rows = ord.items.map(i =>
+    `<div class="op-row it"><span>${esc(i.name)} <b>×${i.qty}</b></span><span>${rp(i.price * i.qty)}</span></div>`
+  ).join('');
+
+  const totalRow = `<div class="op-row op-total"><span>Total</span><span>${rp(ordTotal())}</span></div>`;
+
+  // --- langkah 1: pilih metode pembayaran ---
+  if (!ord.method) {
+
+    $('ordPage').innerHTML = `<div class="op-wrap">
+      ${ordHero('Metode Pembayaran', 'Pilih cara bayar untuk pesananmu', 'closeOrd()')}
+      <div class="op-body">
+
+        <div class="op-card">
+          <div class="sec-title">Ringkasan pesanan</div>
+          ${rows}
+          ${totalRow}
+        </div>
+
+        <button class="pay-opt" onclick="setMethod('qris')">
+          <span class="pay-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v1M14 21h1M18 21h3v-3"/></svg>
+          </span>
+          <span>QRIS<small>Scan dengan e-wallet atau m-banking</small></span>
+        </button>
+
+        <button class="pay-opt" onclick="setMethod('bank')">
+          <span class="pay-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg>
+          </span>
+          <span>Transfer Bank BCA<small>Transfer ke rekening abang gerobak</small></span>
+        </button>
+
+      </div>
+    </div>`;
+
+    return;
+
+  }
+
+  // --- langkah 2: detail pesanan + pembayaran + bukti ---
+  const pay = ord.method === 'qris'
+    ? `<img class="qris-img" src="${esc(payInfo.qrisImage)}" alt="QRIS"
+            onerror="this.style.display='none'; this.nextElementSibling.hidden = false">
+       <p class="err" hidden>Gambar QRIS belum tersedia (public/qris.jpg).</p>`
+    : `<div class="bank-box">
+         <div class="mut">Transfer ke rekening ${esc(payInfo.bank)}</div>
+         <div class="bank-no">${esc(payInfo.accountNumber)}</div>
+         <div class="bank-nm">a.n. ${esc(payInfo.accountName)}</div>
+       </div>`;
+
+  const prev = ord.preview
+    ? `<img src="${ord.preview}" alt="Bukti pembayaran"><div class="mut">${esc(ord.file.name)}</div>`
+    : '';
+
+  $('ordPage').innerHTML = `<div class="op-wrap">
+    ${ordHero('Detail Pesanan', 'Periksa pesananmu lalu kirim bukti bayar', 'backOrd()')}
+    <div class="op-body">
+
+      <div class="op-card">
+        <div class="sec-title">Data pemesan</div>
+        <div class="op-row"><span>Nama</span><span>${esc(cust.name)}</span></div>
+        <div class="op-row"><span>No. Telepon</span><span>${esc(cust.phone)}</span></div>
+        <div class="op-row"><span>Waktu pemesanan</span><span>${fmtDT(ord.orderedAt)}</span></div>
+        <div class="op-row"><span>Gerobak</span><span>${esc(ord.cartName)}</span></div>
+      </div>
+
+      <div class="op-card">
+        <div class="sec-title">Rincian menu</div>
+        ${rows}
+        ${totalRow}
+      </div>
+
+      <div class="op-card">
+        <div class="sec-title">Pembayaran · ${payLabel(ord.method)}</div>
+        <div class="op-row"><span>Total bayar</span><span>${rp(ordTotal())}</span></div>
+        ${pay}
+      </div>
+
+      <div class="op-card">
+        <label class="file-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+          Kirim Bukti Pembayaran
+          <input type="file" accept="image/*" hidden onchange="pickProof(this)">
+        </label>
+        <div class="proof-prev" id="proofPrev">${prev}</div>
+      </div>
+
+      <button class="s p op-save" id="saveBtn" onclick="saveOrder()">Simpan</button>
+
+    </div>
+  </div>`;
+
+}
+
+function pickProof(inp) {
+
+  const f = inp.files && inp.files[0];
+
+  inp.value = '';
+
+  if (!f) return;
+
+  if (!/^image\/(jpeg|png|webp|gif)$/.test(f.type)) {
+    return alert('Hanya file foto/gambar (JPG, PNG, WEBP, GIF) yang diterima.');
+  }
+
+  if (f.size > 5 * 1024 * 1024) {
+    return alert('Ukuran foto maksimal 5 MB.');
+  }
+
+  if (ord.preview) URL.revokeObjectURL(ord.preview);
+
+  ord.file = f;
+  ord.preview = URL.createObjectURL(f);
+
+  $('proofPrev').innerHTML =
+    `<img src="${ord.preview}" alt="Bukti pembayaran"><div class="mut">${esc(f.name)}</div>`;
+
+}
+
+async function saveOrder() {
+
+  if (!ord || !ord.file) {
+    return alert('Kirim bukti pembayaran dulu sebelum menyimpan.');
+  }
+
+  const btn = $('saveBtn');
+
+  btn.disabled = true;
+  btn.textContent = 'Menyimpan...';
+
+  try {
+
+    const fd = new FormData();
+
+    fd.append('cartId', ord.cartId);
+    fd.append('method', ord.method);
+    fd.append('items', JSON.stringify(ord.items.map(i => ({ id: i.id, qty: i.qty }))));
+    fd.append('orderedAt', ord.orderedAt.toISOString());
+    fd.append('proof', ord.file);
+
+    const r = await fetch('/api/orders', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + ctoken },
+      body: fd
+    });
+
+    const d = await r.json().catch(() => ({}));
+
+    if (!r.ok) throw new Error(d.error || 'Gagal menyimpan pesanan');
+
+    basket = {};
+    closeOrd();
+
+    await refresh();
+
+    await UI.alert('Pesanan berhasil dikirim ke abang gerobak! Kopimu siap diambil. Tunjukkan di "Pesanan Saya" sebagai bukti.');
+
+    openMyOrders();
+
+  } catch (err) {
+
+    btn.disabled = false;
+    btn.textContent = 'Simpan';
+
+    alert(err.message);
+
+    refresh();
+
+  }
+
+}
+
+// ----- Panel "Pesanan Saya" -----
+
+function closeMyOrders() {
+
+  $('myOrdPage').hidden = true;
+
+}
+
+async function openMyOrders() {
+
+  $('myOrdPage').hidden = false;
+  $('myOrdPage').scrollTop = 0;
+
+  await loadMyOrders();
+
+}
+
+async function loadMyOrders() {
+
+  const pg = $('myOrdPage');
+
+  const hero = ordHero('Pesanan Saya', 'Tunjukkan halaman ini ke abang gerobak', 'closeMyOrders()');
+
+  let list;
+
+  try {
+
+    list = await capi('GET', '/api/customer/orders');
+
+  } catch (e) {
+
+    pg.innerHTML = `<div class="op-wrap">${hero}<div class="op-body"><p class="err">${esc(e.message)}</p></div></div>`;
+    return;
+
+  }
+
+  const cards = list.map(o => `<div class="op-card">
+
+      <div class="ord-top">
+        <b class="ord-code">${esc(o.code)}</b>
+        <span class="st-badge ${o.status}">${o.status === 'baru' ? 'Sudah dibayar · Siap diambil' : 'Selesai'}</span>
+      </div>
+
+      <div class="op-row"><span>Nama</span><span>${esc(o.customerName)}</span></div>
+      <div class="op-row"><span>No. Telepon</span><span>${esc(o.customerPhone)}</span></div>
+      <div class="op-row"><span>Waktu pemesanan</span><span>${fmtDT(o.orderedAt)}</span></div>
+      <div class="op-row"><span>Gerobak</span><span>${esc(o.cartName)}</span></div>
+      <div class="op-row"><span>Pembayaran</span><span>${payLabel(o.method)}</span></div>
+
+      <div class="sec-title" style="margin-top:10px">Pesanan</div>
+      ${o.items.map(i => `<div class="op-row it"><span>${esc(i.name)} <b>×${i.qty}</b></span><span>${rp(i.subtotal)}</span></div>`).join('')}
+      <div class="op-row op-total"><span>Total</span><span>${rp(o.total)}</span></div>
+
+      ${o.status === 'baru' ? '<p class="ord-hint">Tunjukkan layar ini ke abang gerobak untuk mengambil kopimu.</p>' : ''}
+
+    </div>`).join('');
+
+  pg.innerHTML = `<div class="op-wrap">${hero}<div class="op-body">${
+    cards || `<div class="empty"><span class="em">🧾</span><span class="mut">Belum ada pesanan.</span></div>`
+  }</div></div>`;
+
+}
+
+setInterval(() => {
+
+  if (cust && !$('myOrdPage').hidden) loadMyOrders();
+
+}, 5000);
+
 // ---------- CEK SESI SAAT HALAMAN DIMUAT ----------
 
 (async () => {
@@ -1543,6 +2573,8 @@ $('loginForm').onsubmit = async e => {
     }
 
   }
+
+  await loadCustomer();
 
   await refresh();
 

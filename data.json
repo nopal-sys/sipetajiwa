@@ -51,20 +51,11 @@
       "id": "f48a45ac7dcd",
       "name": "3",
       "abang": "paw",
-      "lat": -6.297905554145958,
-      "lng": 106.97153125006537,
+      "lat": -6.297872298877933,
+      "lng": 106.97152548877932,
       "online": true,
-      "updated": 1794525983254,
+      "updated": 1795928726519,
       "menu": [
-        {
-          "id": "d55dd5481cb5",
-          "productId": "e6df2b5b7a17",
-          "name": "americano ice",
-          "price": 15000,
-          "image": "/catalog/imagesmenu/1793902957310-554987813.jpg",
-          "available": true,
-          "stock": 5
-        },
         {
           "id": "ad3dbecb9fb4",
           "productId": "f3e8d3d28497",
@@ -80,8 +71,8 @@
           "name": "hazelnut latte",
           "price": 12000,
           "image": "/catalog/imagesmenu/1794068678214-137738341.jpg",
-          "available": true,
-          "stock": 13
+          "available": false,
+          "stock": 0
         },
         {
           "id": "8f0960db133c",
@@ -90,7 +81,16 @@
           "price": 8000,
           "image": "/catalog/imagesmenu/1794071229408-877981058.webp",
           "available": true,
-          "stock": 6
+          "stock": 2
+        },
+        {
+          "id": "53d34c888d23",
+          "productId": "e6df2b5b7a17",
+          "name": "americano ice",
+          "price": 15000,
+          "image": "/catalog/imagesmenu/1793902957310-554987813.jpg",
+          "available": true,
+          "stock": 8
         }
       ]
     },
@@ -101,7 +101,7 @@
       "lat": -6.333914075965527,
       "lng": 107.03021,
       "online": true,
-      "updated": 1793903005232,
+      "updated": 1795926355275,
       "menu": [
         {
           "id": "4d64f3101c74",
@@ -110,7 +110,7 @@
           "price": 15000,
           "image": "/catalog/imagesmenu/1793902957310-554987813.jpg",
           "available": true,
-          "stock": 35
+          "stock": 33
         },
         {
           "id": "a7a26a8d306f",

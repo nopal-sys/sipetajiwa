@@ -203,6 +203,45 @@
             background: linear-gradient(135deg, var(--red), var(--red-d)); box-shadow: 0 8px 20px rgba(227,30,36,.35); transition: transform .15s; }
     .ui-b:active { transform: scale(.97); }
     .ui-b.ghost { background: #F4EEE9; color: var(--ink); box-shadow: none; }
+    
+    /* ===== Pesanan Masuk & Struk ===== */
+    [hidden] { display: none !important; }
+    .nav-badge { margin-left: auto; min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--yellow); color: var(--navy); font-size: 11.5px; font-weight: 800; text-align: center; }
+    .ord-note { font-size: 13px; color: var(--mut); margin: 0 0 14px; }
+    .st { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+    .st.baru { background: #FFF3C4; color: #8A5E00; }
+    .st.selesai { background: var(--ok-bg); color: var(--ok); }
+    .ord-items { margin: 0; padding: 0; list-style: none; font-size: 13px; white-space: nowrap; }
+    tbody tr.ord-row { cursor: pointer; }
+    tbody tr.ord-row.sel td { background: var(--red-l); }
+    .ord-radio { width: 18px; height: 18px; accent-color: var(--red); }
+    #view-orders .table-container { overflow-x: visible; }
+    .ord-scroll { overflow-x: auto; }
+    .ord-foot { margin-top: 18px; }
+    button.btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; transform: none; }
+
+    .strk-wrap { width: min(360px, 100%); max-height: 92vh; overflow-y: auto; background: #fff; border-radius: 18px; padding: 24px 20px 18px;
+                 box-shadow: 0 30px 80px rgba(15,18,68,.45); animation: pop .25s cubic-bezier(.2,1.1,.4,1); color: #111;
+                 font-family: 'Courier New', ui-monospace, monospace; font-size: 12.5px; line-height: 1.5; }
+    .strk-head { text-align: center; }
+    .strk-head img { height: 44px; }
+    .strk-head h4 { margin: 4px 0 0; font: 800 17px 'Courier New', ui-monospace, monospace; letter-spacing: 1px; }
+    .strk-head p { margin: 0; font-size: 11.5px; }
+    .strk-dash { border-top: 2px dashed #999; margin: 10px 0; }
+    .strk-r { display: flex; justify-content: space-between; gap: 10px; }
+    .strk-r span:last-child { text-align: right; }
+    .strk-it { margin-bottom: 6px; }
+    .strk-tot { font-weight: 800; font-size: 14px; }
+    .strk-ty { text-align: center; font-size: 11.5px; }
+    .strk-ty p { margin: 2px 0; }
+    .strk-actions { display: flex; gap: 10px; margin-top: 14px; font-family: var(--font); }
+    @media print {
+      body { display: block; height: auto; overflow: visible; background: #fff; }
+      body > *:not(#strukOv) { display: none !important; }
+      #strukOv { position: static; display: block; padding: 0; background: none; backdrop-filter: none; animation: none; }
+      .strk-wrap { box-shadow: none; max-height: none; overflow: visible; width: 80mm; margin: 0 auto; padding: 0; animation: none; }
+      .strk-actions { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -231,6 +270,13 @@
           <a href="#" onclick="switchView('catalog', event)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
             Katalog Master Produk
+          </a>
+        </li>
+                <li class="nav-item" id="nav-orders">
+          <a href="#" onclick="switchView('orders', event)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M8 6H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-2"/><path d="M9 12h6M9 16h4"/></svg>
+            Pesanan
+            <span id="ordBadge" class="nav-badge" hidden>0</span>
           </a>
         </li>
       </ul>
@@ -356,7 +402,49 @@
         </table>
       </div>
     </div>
+    
+    <!-- 4. TAMPILAN PESANAN MASUK -->
+    <div id="view-orders" class="view-section">
+      <div class="table-container">
+        <h3>Pesanan Masuk</h3>
+        <p class="ord-note">Pilih satu pesanan, lalu klik "Cetak Struk" di bagian bawah. Stok menu sudah otomatis berkurang saat customer menekan Simpan.</p>
+        <div class="ord-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th></th>
+              <th>Kode</th>
+              <th>Customer</th>
+              <th>Telepon</th>
+              <th>Waktu</th>
+              <th>Rincian</th>
+              <th>Metode</th>
+              <th>Bukti</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="orderBody">
+            <!-- Diisi otomatis dari JavaScript -->
+          </tbody>
+        </table>
+        </div>
+        <div class="ord-foot">
+          <button class="btn" id="printBtn" onclick="printSelected()" disabled>Cetak Struk</button>
+        </div>
+      </div>
+    </div>
 
+  </div>
+  
+  <!-- Tampilan Struk -->
+  <div id="strukOv" class="ui-ov" hidden>
+    <div class="strk-wrap">
+      <div id="strukPaper"></div>
+      <div class="strk-actions">
+        <button type="button" class="ui-b ghost" onclick="closeStruk()">Tutup</button>
+        <button type="button" class="ui-b" onclick="window.print()">Cetak / Simpan PDF</button>
+      </div>
+    </div>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -500,6 +588,7 @@
         renderStats();
         renderMap();
         renderVendorMenu();
+        loadOrders();
       } catch (e) {
         console.error('Gagal memperbarui data', e);
       }
@@ -548,7 +637,6 @@
           <td><span class="price">Rp ${m.price.toLocaleString()}</span></td>
           <td><span class="stock ${(m.stock !== undefined ? m.stock : 0) === 0 ? 'zero' : ((m.stock !== undefined ? m.stock : 0) <= 5 ? 'low' : '')}">${m.stock !== undefined ? m.stock : 0}</span></td>
           <td class="act">
-            <button class="btn-sm" onclick="updateStock('${m.id}', ${m.stock !== undefined ? m.stock : 0})">Ubah Stok</button>
             <button class="btn-warn ${m.available === false ? 'restore' : ''}" onclick="toggleSoldOut('${m.id}')">${m.available === false ? 'Tersedia' : 'Habis'}</button>
             <button class="btn-danger" onclick="deleteMenu('${m.id}')">Hapus</button>
           </td>
@@ -609,21 +697,6 @@
       } catch (err) {
         alert(err.message);
       }
-    }
-
-    // Ubah Stok
-    async function updateStock(itemId, currentStock) {
-      const input = await UI.prompt('Masukkan jumlah stok baru:', currentStock);
-      if (input === null) return;
-      const newStock = parseInt(input);
-      if (isNaN(newStock) || newStock < 0) return alert('Angka stok tidak valid');
-
-      await fetch(`/api/carts/${myCart.id}/menu/${itemId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-        body: JSON.stringify({ stock: newStock })
-      });
-      loadCartData();
     }
 
     // Tandai menu Habis / Tersedia lagi (langsung tersinkron ke tampilan customer)
@@ -705,8 +778,120 @@
       $('locInfo').textContent = 'Belum membagikan lokasi.';
     }
 
+        // ---------- PESANAN MASUK & CETAK STRUK ----------
+    let orders = [], selOrderId = null;
+    const escV = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const rpV = n => 'Rp ' + Number(n).toLocaleString('id-ID');
+    const fmtDT = t => new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const payLabel = m => m === 'qris' ? 'QRIS' : 'Transfer Bank BCA';
+
+    async function loadOrders() {
+      if (!myCart) return;
+      try {
+        const r = await fetch(`/api/carts/${myCart.id}/orders`, { headers: { Authorization: 'Bearer ' + token } });
+        if (!r.ok) return;
+        orders = await r.json();
+        renderOrders();
+      } catch (e) {
+        console.error('Gagal memuat pesanan', e);
+      }
+    }
+
+    function renderOrders() {
+      if (selOrderId && !orders.some(o => o.id === selOrderId)) selOrderId = null;
+      const newCount = orders.filter(o => o.status === 'baru').length;
+      $('ordBadge').textContent = newCount;
+      $('ordBadge').hidden = newCount === 0;
+      $('printBtn').disabled = !selOrderId;
+
+      const tbody = $('orderBody');
+      if (!orders.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="empty">Belum ada pesanan masuk.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = orders.map(o => `
+        <tr class="ord-row ${o.id === selOrderId ? 'sel' : ''}" onclick="selectOrder('${o.id}')">
+          <td><input type="radio" class="ord-radio" name="ordSel" ${o.id === selOrderId ? 'checked' : ''}></td>
+          <td><b>${escV(o.code)}</b></td>
+          <td>${escV(o.customerName)}</td>
+          <td>${escV(o.customerPhone)}</td>
+          <td>${fmtDT(o.orderedAt)}</td>
+          <td><ul class="ord-items">${o.items.map(i => `<li>${i.qty}× ${escV(i.name)}</li>`).join('')}</ul><b>${rpV(o.total)}</b></td>
+          <td>${payLabel(o.method)}</td>
+          <td><a href="${escV(o.proof)}" target="_blank" rel="noopener"><img class="thumb" src="${escV(o.proof)}" alt="Bukti"></a></td>
+          <td><span class="st ${o.status}">${o.status === 'baru' ? 'Siap diambil' : 'Struk dicetak'}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function selectOrder(id) {
+      selOrderId = id;
+      renderOrders();
+    }
+
+    async function printSelected() {
+      if (!selOrderId) return alert('Pilih salah satu pesanan dulu.');
+      try {
+        const r = await fetch(`/api/carts/${myCart.id}/orders/${selOrderId}/print`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + token }
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Gagal mencetak struk');
+        showStruk(d.receipt);
+        loadCartData();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function showStruk(rc) {
+      const items = rc.items.map(i => `
+        <div class="strk-it">
+          <div>${escV(i.name)}</div>
+          <div class="strk-r"><span>${i.qty} x ${rpV(i.price)}</span><span>${rpV(i.subtotal)}</span></div>
+        </div>`).join('');
+      const qty = rc.items.reduce((s, i) => s + i.qty, 0);
+      const d = new Date(rc.orderedAt);
+      $('strukPaper').innerHTML = `
+        <div class="strk-head">
+          <img src="gerobak.png" alt="">
+          <h4>KOPI SEJUTA JIWA</h4>
+          <p>Gerobak ${escV(rc.cartName)}</p>
+          <p>Abang: ${escV(rc.abang)}</p>
+        </div>
+        <div class="strk-dash"></div>
+        <div class="strk-r"><span>No. Struk</span><span>${escV(rc.no)}</span></div>
+        <div class="strk-r"><span>Kode Pesanan</span><span>${escV(rc.orderCode)}</span></div>
+        <div class="strk-r"><span>Tanggal</span><span>${d.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}</span></div>
+        <div class="strk-r"><span>Jam</span><span>${d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</span></div>
+        <div class="strk-r"><span>Customer</span><span>${escV(rc.customerName)}</span></div>
+        <div class="strk-r"><span>Telepon</span><span>${escV(rc.customerPhone)}</span></div>
+        <div class="strk-dash"></div>
+        ${items}
+        <div class="strk-dash"></div>
+        <div class="strk-r"><span>Jumlah Item</span><span>${qty}</span></div>
+        <div class="strk-r strk-tot"><span>TOTAL</span><span>${rpV(rc.total)}</span></div>
+        <div class="strk-r"><span>Metode Bayar</span><span>${payLabel(rc.method)}</span></div>
+        <div class="strk-r"><span>Status</span><span>LUNAS</span></div>
+        <div class="strk-dash"></div>
+        <div class="strk-ty">
+          <p>Terima kasih sudah jajan di</p>
+          <p><b>KOPI SEJUTA JIWA</b></p>
+          <p>Selamat menikmati kopinya!</p>
+          <p>Simpan struk ini sebagai bukti pembelian.</p>
+          <p>Dicetak: ${fmtDT(rc.printedAt)}</p>
+        </div>`;
+      $('strukOv').hidden = false;
+    }
+
+    function closeStruk() {
+      $('strukOv').hidden = true;
+    }
+
     // Jalankan Saat Halaman Dimuat
     initVendor();
   </script>
+  <script src="riwayat.js"></script>
 </body>
 </html>

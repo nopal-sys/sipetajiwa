@@ -1,0 +1,146 @@
+{
+  "orders": [
+    {
+      "id": "c8c52d7245da",
+      "code": "SJ-306CBC",
+      "cartId": "f48a45ac7dcd",
+      "cartName": "3",
+      "abang": "paw",
+      "customerName": "nopal-sys",
+      "customerPhone": "082313207373",
+      "items": [
+        {
+          "menuId": "8f0960db133c",
+          "name": "es kopi vanilla",
+          "price": 8000,
+          "qty": 3,
+          "subtotal": 24000
+        }
+      ],
+      "total": 24000,
+      "method": "qris",
+      "proof": "/bukti_pembayaran/1795924900732-845391232.png",
+      "orderedAt": 1795924851242,
+      "createdAt": 1795924900746,
+      "status": "selesai",
+      "printedAt": 1795924951123,
+      "receiptId": "e686af752894"
+    },
+    {
+      "id": "2feeef23ce78",
+      "code": "SJ-926A2C",
+      "cartId": "f48a45ac7dcd",
+      "cartName": "3",
+      "abang": "paw",
+      "customerName": "nopal-sys",
+      "customerPhone": "082313207373",
+      "items": [
+        {
+          "menuId": "8f0960db133c",
+          "name": "es kopi vanilla",
+          "price": 8000,
+          "qty": 1,
+          "subtotal": 8000
+        },
+        {
+          "menuId": "53d34c888d23",
+          "name": "americano ice",
+          "price": 15000,
+          "qty": 2,
+          "subtotal": 30000
+        }
+      ],
+      "total": 38000,
+      "method": "bank",
+      "proof": "/bukti_pembayaran/1795925307167-728612040.png",
+      "orderedAt": 1795925268862,
+      "createdAt": 1795925307169,
+      "status": "selesai",
+      "printedAt": 1795925339959,
+      "receiptId": "febc7095650a"
+    },
+    {
+      "id": "fd32570f0d52",
+      "code": "SJ-171621",
+      "cartId": "07e67039f6d6",
+      "cartName": "royyy",
+      "abang": "roy1",
+      "customerName": "nopal-sys",
+      "customerPhone": "082313207373",
+      "items": [
+        {
+          "menuId": "4d64f3101c74",
+          "name": "americano ice",
+          "price": 15000,
+          "qty": 2,
+          "subtotal": 30000
+        }
+      ],
+      "total": 30000,
+      "method": "qris",
+      "proof": "/bukti_pembayaran/1795926355273-399984600.jpg",
+      "orderedAt": 1795926318894,
+      "createdAt": 1795926355275,
+      "status": "baru",
+      "printedAt": null,
+      "receiptId": null
+    }
+  ],
+  "receipts": [
+    {
+      "id": "e686af752894",
+      "no": "STR-00001",
+      "orderId": "c8c52d7245da",
+      "orderCode": "SJ-306CBC",
+      "cartId": "f48a45ac7dcd",
+      "cartName": "3",
+      "abang": "paw",
+      "customerName": "nopal-sys",
+      "customerPhone": "082313207373",
+      "items": [
+        {
+          "menuId": "8f0960db133c",
+          "name": "es kopi vanilla",
+          "price": 8000,
+          "qty": 3,
+          "subtotal": 24000
+        }
+      ],
+      "total": 24000,
+      "method": "qris",
+      "orderedAt": 1795924851242,
+      "printedAt": 1795924951123
+    },
+    {
+      "id": "febc7095650a",
+      "no": "STR-00002",
+      "orderId": "2feeef23ce78",
+      "orderCode": "SJ-926A2C",
+      "cartId": "f48a45ac7dcd",
+      "cartName": "3",
+      "abang": "paw",
+      "customerName": "nopal-sys",
+      "customerPhone": "082313207373",
+      "items": [
+        {
+          "menuId": "8f0960db133c",
+          "name": "es kopi vanilla",
+          "price": 8000,
+          "qty": 1,
+          "subtotal": 8000
+        },
+        {
+          "menuId": "53d34c888d23",
+          "name": "americano ice",
+          "price": 15000,
+          "qty": 2,
+          "subtotal": 30000
+        }
+      ],
+      "total": 38000,
+      "method": "bank",
+      "orderedAt": 1795925268862,
+      "printedAt": 1795925339959
+    }
+  ]
+}
