@@ -1,0 +1,173 @@
+{
+  "users": [
+    {
+      "username": "admin",
+      "pass": "d62990a68dbcbfe9:7c84e2aab003db0a2b3b8c73c5be3f4dd692fb792a14f3e60aeda428e16254e1",
+      "role": "admin"
+    },
+    {
+      "username": "yono",
+      "pass": "e8febf6b922fc77a:54820a08d1385171165d37e09fb5dc0713a5c529d101e101f3ace02844f28f99",
+      "role": "abang",
+      "cartId": "b07c8fcecfe6"
+    },
+    {
+      "username": "paw",
+      "pass": "90d8eade323276c3:a8e68af5b1ec901f005105b650c89854ad6a24b5c1bfe194ffbf71e0ee1c4492",
+      "role": "abang",
+      "cartId": "f48a45ac7dcd"
+    },
+    {
+      "username": "roy1",
+      "pass": "0f3ed634ad17ac7a:ec6f2a14a2b1c305ee5d0f916e047835885e5b451dd8eff5232d0b554f5b2a03",
+      "role": "abang",
+      "cartId": "07e67039f6d6"
+    },
+    {
+      "username": "gaw",
+      "pass": "401aee3e8aacdf0d:350184c55605129bcd367f5e4a166d074ba1cc8019721ed8c9dbf6c61ab20",
+      "role": "abang",
+      "cartId": "8fc3d38c7e86"
+    },
+    {
+      "username": "jon",
+      "pass": "88789aa3bf790738:b2b35ce9849b11b888337d76815a1332c6bff61c68c8e67d1fa74bb31cd99270",
+      "role": "abang",
+      "cartId": "2551689d6f90"
+    }
+  ],
+  "carts": [
+    {
+      "id": "b07c8fcecfe6",
+      "name": "2",
+      "abang": "yono",
+      "lat": -6.173809,
+      "lng": 106.9920005,
+      "online": false,
+      "updated": 1793332701138,
+      "menu": []
+    },
+    {
+      "id": "f48a45ac7dcd",
+      "name": "3",
+      "abang": "paw",
+      "lat": -6.297872298877933,
+      "lng": 106.97152548877932,
+      "online": true,
+      "updated": 1796113174660,
+      "menu": [
+        {
+          "id": "ad3dbecb9fb4",
+          "productId": "f3e8d3d28497",
+          "name": "es kopi susu",
+          "price": 25000,
+          "image": "/catalog/imagesmenu/1793907423367-493580271.jpg",
+          "available": false,
+          "stock": 0
+        },
+        {
+          "id": "0d9ec0e625b5",
+          "productId": "caa71b34ca56",
+          "name": "hazelnut latte",
+          "price": 12000,
+          "image": "/catalog/imagesmenu/1794068678214-137738341.jpg",
+          "available": false,
+          "stock": 0
+        },
+        {
+          "id": "8f0960db133c",
+          "productId": "aff9fc4c32f7",
+          "name": "es kopi vanilla",
+          "price": 8000,
+          "image": "/catalog/imagesmenu/1794071229408-877981058.webp",
+          "available": true,
+          "stock": 1
+        },
+        {
+          "id": "53d34c888d23",
+          "productId": "e6df2b5b7a17",
+          "name": "americano ice",
+          "price": 15000,
+          "image": "/catalog/imagesmenu/1793902957310-554987813.jpg",
+          "available": true,
+          "stock": 7
+        }
+      ]
+    },
+    {
+      "id": "07e67039f6d6",
+      "name": "royyy",
+      "abang": "roy1",
+      "lat": -6.333914075965527,
+      "lng": 107.03021,
+      "online": true,
+      "updated": 1796113825835,
+      "menu": [
+        {
+          "id": "4d64f3101c74",
+          "productId": "e6df2b5b7a17",
+          "name": "americano ice",
+          "price": 15000,
+          "image": "/catalog/imagesmenu/1793902957310-554987813.jpg",
+          "available": true,
+          "stock": 32
+        },
+        {
+          "id": "a7a26a8d306f",
+          "productId": "f3e8d3d28497",
+          "name": "es kopi susu",
+          "price": 25000,
+          "image": "/catalog/imagesmenu/1793907423367-493580271.jpg",
+          "available": true,
+          "stock": 6
+        }
+      ]
+    },
+    {
+      "id": "8fc3d38c7e86",
+      "name": "cabang 4",
+      "abang": "gaw",
+      "lat": -6.257646759547201,
+      "lng": 107.00644686663338,
+      "online": true,
+      "updated": 1796113126459,
+      "menu": [
+        {
+          "id": "0a3706a8ecc1",
+          "productId": "e6df2b5b7a17",
+          "name": "americano ice",
+          "price": 15000,
+          "image": "/catalog/imagesmenu/1793902957310-554987813.jpg",
+          "available": true,
+          "stock": 1
+        },
+        {
+          "id": "e8a7750497a0",
+          "productId": "aff9fc4c32f7",
+          "name": "es kopi vanilla",
+          "price": 8000,
+          "image": "/catalog/imagesmenu/1794071229408-877981058.webp",
+          "available": true,
+          "stock": 9
+        }
+      ]
+    },
+    {
+      "id": "2551689d6f90",
+      "name": "joni",
+      "abang": "jon",
+      "lat": -6.270853132520245,
+      "lng": 107.03267415627651,
+      "online": true,
+      "updated": 1793888764657,
+      "menu": [
+        {
+          "id": "02b2f188fd2b",
+          "name": "kopi",
+          "price": 4,
+          "available": true
+        }
+      ]
+    }
+  ]
+}

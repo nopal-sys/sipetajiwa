@@ -1,0 +1,20 @@
+{
+  "customers": [
+    {
+      "id": "225367c6154e",
+      "name": "nopal-sys",
+      "pass": "a86c92fc20406cdb:be9fbb0f5aa9ed00e34dba25fb1efd8c97ad603223fdaed15851651fe94ad82d",
+      "phone": "082313207373",
+      "token": "d6685e6bcb6b05574c25fdf6",
+      "createdAt": 1795924840726
+    },
+    {
+      "id": "b87d07b8db9d",
+      "name": "ccc-yyy",
+      "pass": "c7ad1a5c3767b8de:39e3f91eb0d71654c9fb8da32e1cd03f6287dbbe5e5fe8938fa5de0ec464019f",
+      "phone": "098765567890",
+      "token": "7e203bcb2759cdb695708e63",
+      "createdAt": 1796112681052
+    }
+  ]
+}

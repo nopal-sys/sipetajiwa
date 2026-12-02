@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#E31E24">
+  <title>Dashboard Penjual - Gerobak Sejuta Jiwa</title>
+  <link rel="icon" href="gerobak.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    :root {
+      --red: #E31E24; --red-d: #B80F16; --red-l: #FFE9E7;
+      --navy: #1B1F6B; --navy-d: #0F1244; --navy-l: #ECEDFB;
+      --yellow: #FFD400; --cream: #FFF8F1; --bg: #FBF4EE;
+      --ink: #1B1A33; --mut: #6F6C85; --line: #F0E7E0;
+      --ok: #0E9F57; --ok-bg: #DDF6E9;
+      --font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; font: 14.5px/1.5 var(--font); background: var(--bg); color: var(--ink); display: flex; height: 100vh; overflow: hidden; }
+
+    /* Sidebar Navigation */
+    #sidebar { width: 260px; flex: none; color: #fff; display: flex; flex-direction: column; justify-content: space-between; padding: 22px 14px 16px;
+               background: radial-gradient(circle at 1px 1px, rgba(255,255,255,.06) 1.4px, transparent 0) 0 0 / 14px 14px,
+                           linear-gradient(180deg, var(--navy) 0%, var(--navy-d) 100%); }
+    .logo { display: flex; align-items: center; gap: 12px; padding: 4px 8px 20px; margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,.1); }
+    .logo-mark { width: 46px; height: 46px; border-radius: 14px; flex: none; display: grid; place-items: center;
+                 background: linear-gradient(135deg, var(--red), var(--red-d)); box-shadow: 0 8px 18px rgba(227,30,36,.45); }
+    .logo-mark img { width: 38px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
+    .logo-text { line-height: 1.15; }
+    .logo-text b { display: block; font-size: 16px; font-weight: 800; letter-spacing: -.2px; }
+    .logo-text small { font-size: 11px; font-weight: 700; color: var(--yellow); letter-spacing: .6px; text-transform: uppercase; }
+    .nav-list { list-style: none; padding: 8px 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+    .nav-item a { display: flex; align-items: center; gap: 12px; padding: 12px 14px; color: rgba(255,255,255,.7); text-decoration: none;
+                  font-size: 14px; font-weight: 600; border-radius: 14px; transition: background .15s, color .15s; cursor: pointer; }
+    .nav-item a svg { width: 19px; height: 19px; flex: none; }
+    .nav-item.active a { background: linear-gradient(135deg, var(--red), var(--red-d)); color: #fff; box-shadow: 0 8px 18px rgba(227,30,36,.4); }
+    .nav-item:not(.active) a:hover { background: rgba(255,255,255,.08); color: #fff; }
+    .user-info { padding: 10px 10px 10px 12px; font-size: 13px; color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+                 background: rgba(255,255,255,.08); border-radius: 16px; }
+    .u-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .u-ava { width: 34px; height: 34px; border-radius: 50%; background: var(--yellow); color: var(--navy); display: grid; place-items: center; flex: none; }
+    .u-ava svg { width: 18px; height: 18px; }
+    #vendorName { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #logoutBtn { color: #fff !important; background: rgba(227,30,36,.9); padding: 7px 12px; border-radius: 10px; font-weight: 700; font-size: 12px;
+                 text-decoration: none; flex: none; transition: background .15s; }
+    #logoutBtn:hover { background: var(--red); }
+
+    /* Main Content Area */
+    #main-content { flex: 1; min-width: 0; overflow-y: auto; padding: 26px; display: flex; flex-direction: column; gap: 22px; }
+    #main-content::-webkit-scrollbar { width: 8px; }
+    #main-content::-webkit-scrollbar-thumb { background: #E6DDD6; border-radius: 99px; }
+
+    /* View Sections */
+    .view-section { display: none; flex-direction: column; gap: 22px; }
+    .view-section.active { display: flex; }
+
+    .header { position: relative; overflow: hidden; border-radius: 26px; padding: 26px 28px; color: #fff; min-height: 128px; display: flex; align-items: center;
+              background: radial-gradient(circle at 1px 1px, rgba(255,255,255,.17) 1.5px, transparent 0) 0 0 / 14px 14px,
+                          linear-gradient(135deg, var(--red) 0%, var(--red-d) 100%);
+              box-shadow: 0 16px 36px rgba(227,30,36,.28); }
+    .header::after { content: ""; position: absolute; right: -40px; top: -50px; width: 190px; height: 190px; border-radius: 50%; background: var(--yellow); opacity: .95; }
+    .header img { position: absolute; right: 26px; bottom: 6px; height: 118px; z-index: 1; filter: drop-shadow(0 10px 10px rgba(0,0,0,.3)); }
+    .h-text { position: relative; z-index: 2; max-width: 70%; }
+    .h-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase;
+                 background: rgba(255,255,255,.2); padding: 5px 12px; border-radius: 999px; margin-bottom: 10px; }
+    .h-eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: var(--yellow); animation: pulse 1.6s infinite; }
+    h2 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.5px; line-height: 1.2; }
+    .h-sub { margin: 4px 0 0; font-size: 13px; color: rgba(255,255,255,.88); }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255,212,0,.7); } 70%,100% { box-shadow: 0 0 0 8px rgba(255,212,0,0); } }
+
+    /* Stat Cards */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+    .card { display: flex; align-items: center; gap: 16px; background: #fff; padding: 20px; border-radius: 22px; border: 1px solid var(--line);
+            box-shadow: 0 6px 20px rgba(27,31,107,.05); transition: transform .2s, box-shadow .2s; }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(27,31,107,.1); }
+    .s-ic { width: 52px; height: 52px; border-radius: 16px; flex: none; display: grid; place-items: center; }
+    .s-ic svg { width: 26px; height: 26px; }
+    .s-ic.navy { background: var(--navy-l); color: var(--navy); }
+    .s-ic.green { background: var(--ok-bg); color: var(--ok); }
+    .s-ic.red { background: var(--red-l); color: var(--red); }
+    .s-ic.yellow { background: #FFF3C4; color: #B27B00; }
+    .card .title { font-size: 12.5px; color: var(--mut); font-weight: 600; }
+    .card .value { font-size: 30px; font-weight: 800; margin-top: 2px; color: var(--ink); letter-spacing: -.5px; line-height: 1.1; }
+
+    /* Layout Dashboard (Map + Panel) */
+    .dashboard-body { display: grid; grid-template-columns: 1.7fr 1fr; gap: 22px; align-items: start; }
+    @media (max-width: 1100px) { .dashboard-body { grid-template-columns: 1fr; } }
+
+    /* Map Box */
+    .map-container { background: #fff; border-radius: 24px; padding: 18px; border: 1px solid var(--line); box-shadow: 0 6px 20px rgba(27,31,107,.05);
+                     height: 520px; display: flex; flex-direction: column; }
+    .map-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .map-top h3 { margin: 0; }
+    .live { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 800; letter-spacing: .6px; color: var(--ok); background: var(--ok-bg); padding: 5px 12px; border-radius: 999px; }
+    .live i { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); animation: pulseG 1.6s infinite; }
+    @keyframes pulseG { 0% { box-shadow: 0 0 0 0 rgba(14,159,87,.6); } 70%,100% { box-shadow: 0 0 0 7px rgba(14,159,87,0); } }
+    #vendorMap { flex: 1; border-radius: 18px; z-index: 1; }
+
+    /* Action Boxes & Tables */
+    .form-box { background: #fff; padding: 22px; border-radius: 24px; border: 1px solid var(--line); box-shadow: 0 6px 20px rgba(27,31,107,.05); }
+    .form-box p { font-size: 13px !important; color: var(--mut) !important; margin: 0 0 14px !important; line-height: 1.55; }
+    .form-box.tip { background: linear-gradient(135deg, #FFF8D6, #FFF1B0); border-color: #FFE98A; }
+    .form-box.tip h3::before { background: linear-gradient(180deg, #E8B800, #C89B00); }
+    .form-box.tip p { color: #7A5F00 !important; margin: 0 !important; }
+    h3 { margin: 0 0 12px; font-size: 16.5px; font-weight: 800; color: var(--navy); letter-spacing: -.2px; display: flex; align-items: center; gap: 10px; }
+    h3::before { content: ""; width: 5px; height: 18px; border-radius: 9px; background: linear-gradient(180deg, var(--red), var(--red-d)); }
+    #locInfo { font-size: 12px !important; color: var(--navy) !important; font-weight: 600; background: var(--navy-l); padding: 9px 12px; border-radius: 12px; margin-bottom: 14px !important; }
+    button.btn { background: linear-gradient(135deg, var(--red), var(--red-d)); color: #fff; border: none; padding: 14px 16px; border-radius: 14px; font: 800 14px var(--font);
+                 cursor: pointer; width: 100%; box-shadow: 0 8px 20px rgba(227,30,36,.35); transition: transform .15s, box-shadow .15s, background .2s; }
+    button.btn:hover { transform: translateY(-1px); box-shadow: 0 12px 26px rgba(227,30,36,.45); }
+    button.btn:active { transform: scale(.98); }
+    button.btn.btn-stop { background: linear-gradient(135deg, var(--navy), var(--navy-d)); box-shadow: 0 8px 20px rgba(27,31,107,.35); }
+    button.btn.btn-stop:hover { box-shadow: 0 12px 26px rgba(27,31,107,.45); }
+    button.btn-sm { background: var(--navy-l); color: var(--navy); border: none; padding: 8px 14px; border-radius: 10px; cursor: pointer; font: 800 12.5px var(--font); margin-right: 6px; transition: background .15s, color .15s; }
+    button.btn-sm:hover { background: var(--navy); color: #fff; }
+    button.btn-sm.btn-add { background: linear-gradient(135deg, var(--red), var(--red-d)); color: #fff; margin-right: 0; box-shadow: 0 6px 14px rgba(227,30,36,.3); }
+    button.btn-sm.btn-add:hover { box-shadow: 0 9px 18px rgba(227,30,36,.42); }
+    button.btn-danger { background: var(--red-l); color: var(--red-d); border: 0; padding: 8px 14px; border-radius: 10px; cursor: pointer; font: 800 12.5px var(--font); transition: background .15s, color .15s; }
+    button.btn-danger:hover { background: var(--red); color: #fff; }
+    button.btn-warn { background: #FFF3C4; color: #8A5E00; border: 0; padding: 8px 14px; border-radius: 10px; cursor: pointer; font: 800 12.5px var(--font); margin-right: 6px; transition: background .15s, color .15s, transform .15s; }
+    button.btn-warn:hover { background: #E8B800; color: #fff; }
+    button.btn-warn:active { transform: scale(.96); }
+    button.btn-warn.restore { background: var(--ok-bg); color: var(--ok); }
+    button.btn-warn.restore:hover { background: var(--ok); color: #fff; }
+    tbody tr.soldout td:not(.act) { opacity: .5; }
+    tbody tr.soldout .thumb { filter: grayscale(.8); }
+    .sold-tag { display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: .3px;
+                color: var(--red-d); background: #FFE1DF; vertical-align: middle; }
+
+    /* Data Table */
+    .table-container { background: #fff; border-radius: 24px; padding: 22px; border: 1px solid var(--line); box-shadow: 0 6px 20px rgba(27,31,107,.05); overflow-x: auto; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; min-width: 560px; }
+    th, td { text-align: left; padding: 13px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    th { color: var(--mut); font-weight: 800; font-size: 11.5px; letter-spacing: .6px; text-transform: uppercase; background: var(--cream); white-space: nowrap; }
+    th:first-child { border-radius: 12px 0 0 12px; } th:last-child { border-radius: 0 12px 12px 0; }
+    tbody tr { transition: background .15s; }
+    tbody tr:hover { background: #FFFBF7; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td.empty { text-align: center !important; color: var(--mut) !important; padding: 34px 14px; font-weight: 500; }
+    td.act { white-space: nowrap; }
+    .thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 14px; display: block; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+    .noimg { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--red-l); color: var(--red-d); font-size: 9.5px; font-weight: 800; text-align: center; line-height: 1.1; }
+    .price { display: inline-block; font-weight: 800; font-size: 13px; color: var(--red-d); background: var(--red-l); padding: 5px 11px; border-radius: 999px; white-space: nowrap; }
+    .stock { display: inline-block; min-width: 40px; text-align: center; font-weight: 800; font-size: 13px; color: var(--ok); background: var(--ok-bg); padding: 5px 12px; border-radius: 999px; }
+    .stock.low { color: #B27B00; background: #FFF3C4; }
+    .stock.zero { color: var(--red-d); background: #FFE1DF; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 800; }
+    .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .badge.on { background: var(--ok-bg); color: var(--ok); }
+    .badge.off { background: #FFE1DF; color: var(--red-d); }
+
+    /* Leaflet */
+    .leaflet-marker-icon { filter: drop-shadow(0 5px 5px rgba(0,0,0,.3)); }
+    .leaflet-bar { border: 0 !important; border-radius: 14px !important; overflow: hidden; box-shadow: 0 6px 20px rgba(27,31,107,.18) !important; }
+    .leaflet-bar a { color: var(--navy) !important; font-weight: 700; }
+    .leaflet-bar a:hover { background: var(--red-l) !important; color: var(--red-d) !important; }
+    .leaflet-popup-content-wrapper { border-radius: 16px !important; box-shadow: 0 12px 30px rgba(27,31,107,.25) !important; font-family: var(--font); }
+    .leaflet-popup-content { margin: 14px 16px !important; font-size: 13px; line-height: 1.6; color: var(--ink); }
+    .leaflet-popup-content b { color: var(--navy); font-weight: 800; }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      body { flex-direction: column; }
+      #sidebar { width: 100%; flex-direction: row; align-items: center; padding: 10px 14px; gap: 10px; flex-wrap: wrap; }
+      .logo { border: 0; padding: 0; margin: 0; }
+      .logo-text small { display: none; }
+      .logo-mark { width: 40px; height: 40px; } .logo-mark img { width: 32px; }
+      .nav-list { flex-direction: row; flex-wrap: wrap; width: 100%; order: 3; padding-top: 6px; }
+      .user-info { padding: 6px 6px 6px 10px; }
+      #vendorName { max-width: 80px; }
+      #main-content { padding: 16px; gap: 16px; }
+      .header { padding: 20px; min-height: 110px; }
+      .header img { height: 80px; right: 12px; } .header::after { width: 130px; height: 130px; right: -30px; top: -40px; }
+      .h-text { max-width: 62%; } h2 { font-size: 20px; }
+      .map-container { height: 380px; }
+    }
+
+    /* Dialog custom (pengganti alert / confirm / prompt bawaan browser) */
+    .ui-ov { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; padding: 20px;
+             background: rgba(15,18,68,.55); backdrop-filter: blur(5px); animation: ovIn .18s ease; }
+    .ui-ov.out { opacity: 0; transition: opacity .15s; }
+    @keyframes ovIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes pop { from { transform: scale(.92) translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .ui-md { width: min(380px, 100%); background: #fff; border-radius: 26px; padding: 28px 24px 22px; text-align: center;
+             box-shadow: 0 30px 80px rgba(15,18,68,.45); animation: pop .25s cubic-bezier(.2,1.1,.4,1); }
+    .ui-ic { width: 64px; height: 64px; border-radius: 22px; margin: 0 auto 14px; display: grid; place-items: center; }
+    .ui-ic svg { width: 32px; height: 32px; }
+    .ui-ic.ok { background: var(--ok-bg); color: var(--ok); }
+    .ui-ic.warn { background: #FFF3C4; color: #B27B00; }
+    .ui-ic.danger { background: var(--red-l); color: var(--red); }
+    .ui-ic.edit { background: var(--navy-l); color: var(--navy); }
+    .ui-t { margin: 0 0 6px; font-size: 19px; font-weight: 800; color: var(--navy); letter-spacing: -.2px; }
+    .ui-m { margin: 0 0 18px; font-size: 14px; color: var(--mut); line-height: 1.55; }
+    .ui-in { width: 100%; font: 800 22px var(--font); text-align: center; padding: 12px 14px; margin: -4px 0 18px; border: 1.5px solid #E4DAD2; border-radius: 16px;
+             background: var(--cream); color: var(--ink); transition: border-color .15s, box-shadow .15s, background .15s; }
+    .ui-in:focus { outline: 0; border-color: var(--red); background: #fff; box-shadow: 0 0 0 4px rgba(227,30,36,.12); }
+    .ui-ac { display: flex; gap: 10px; }
+    .ui-b { flex: 1; border: 0; cursor: pointer; font: 800 14.5px var(--font); padding: 13px 18px; border-radius: 14px; color: #fff;
+            background: linear-gradient(135deg, var(--red), var(--red-d)); box-shadow: 0 8px 20px rgba(227,30,36,.35); transition: transform .15s; }
+    .ui-b:active { transform: scale(.97); }
+    .ui-b.ghost { background: #F4EEE9; color: var(--ink); box-shadow: none; }
+    
+    /* ===== Pesanan Masuk & Struk ===== */
+    [hidden] { display: none !important; }
+    .nav-badge { margin-left: auto; min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--yellow); color: var(--navy); font-size: 11.5px; font-weight: 800; text-align: center; }
+    .ord-note { font-size: 13px; color: var(--mut); margin: 0 0 14px; }
+    .st { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+    .st.baru { background: #FFF3C4; color: #8A5E00; }
+    .st.selesai { background: var(--ok-bg); color: var(--ok); }
+    .ord-items { margin: 0; padding: 0; list-style: none; font-size: 13px; white-space: nowrap; }
+    tbody tr.ord-row { cursor: pointer; }
+    tbody tr.ord-row.sel td { background: var(--red-l); }
+    .ord-radio { width: 18px; height: 18px; accent-color: var(--red); }
+    #view-orders .table-container { overflow-x: visible; }
+    .ord-scroll { overflow-x: auto; }
+    .ord-foot { margin-top: 18px; }
+    button.btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; transform: none; }
+
+    .strk-wrap { width: min(360px, 100%); max-height: 92vh; overflow-y: auto; background: #fff; border-radius: 18px; padding: 24px 20px 18px;
+                 box-shadow: 0 30px 80px rgba(15,18,68,.45); animation: pop .25s cubic-bezier(.2,1.1,.4,1); color: #111;
+                 font-family: 'Courier New', ui-monospace, monospace; font-size: 12.5px; line-height: 1.5; }
+    .strk-head { text-align: center; }
+    .strk-head img { height: 44px; }
+    .strk-head h4 { margin: 4px 0 0; font: 800 17px 'Courier New', ui-monospace, monospace; letter-spacing: 1px; }
+    .strk-head p { margin: 0; font-size: 11.5px; }
+    .strk-dash { border-top: 2px dashed #999; margin: 10px 0; }
+    .strk-r { display: flex; justify-content: space-between; gap: 10px; }
+    .strk-r span:last-child { text-align: right; }
+    .strk-it { margin-bottom: 6px; }
+    .strk-tot { font-weight: 800; font-size: 14px; }
+    .strk-ty { text-align: center; font-size: 11.5px; }
+    .strk-ty p { margin: 2px 0; }
+    .strk-actions { display: flex; gap: 10px; margin-top: 14px; font-family: var(--font); }
+    @media print {
+      body { display: block; height: auto; overflow: visible; background: #fff; }
+      body > *:not(#strukOv) { display: none !important; }
+      #strukOv { position: static; display: block; padding: 0; background: none; backdrop-filter: none; animation: none; }
+      .strk-wrap { box-shadow: none; max-height: none; overflow: visible; width: 80mm; margin: 0 auto; padding: 0; animation: none; }
+      .strk-actions { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar Navigasi -->
+  <div id="sidebar">
+    <div>
+      <div class="logo">
+        <div class="logo-mark"><img src="gerobak.png" alt=""></div>
+        <div class="logo-text"><b>Sejuta Jiwa</b><small>Abang Gerobak</small></div>
+      </div>
+      <ul class="nav-list">
+        <li class="nav-item active" id="nav-dashboard">
+          <a href="#" onclick="switchView('dashboard', event)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="9" rx="2"/><rect x="13.5" y="3" width="7.5" height="5.5" rx="2"/><rect x="13.5" y="11.5" width="7.5" height="9.5" rx="2"/><rect x="3" y="15.5" width="7.5" height="5.5" rx="2"/></svg>
+            Dashboard Penjual
+          </a>
+        </li>
+        <li class="nav-item" id="nav-menu">
+          <a href="#" onclick="switchView('menu', event)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10l-1 18H8zM7.5 9h9"/></svg>
+            Daftar Menu di Gerobak Anda
+          </a>
+        </li>
+        <li class="nav-item" id="nav-catalog">
+          <a href="#" onclick="switchView('catalog', event)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            Katalog Master Produk
+          </a>
+        </li>
+                <li class="nav-item" id="nav-orders">
+          <a href="#" onclick="switchView('orders', event)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M8 6H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-2"/><path d="M9 12h6M9 16h4"/></svg>
+            Pesanan
+            <span id="ordBadge" class="nav-badge" hidden>0</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <div class="user-info">
+      <span class="u-left">
+        <span class="u-ava"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span>
+        <span id="vendorName">Abang</span>
+      </span>
+      <a href="#" id="logoutBtn">Keluar</a>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div id="main-content">
+    <div class="header">
+      <div class="h-text">
+        <span class="h-eyebrow"><i></i> Dashboard abang</span>
+        <h2 id="cartTitle">Gerobak Saya</h2>
+        <p class="h-sub">Atur status toko, lokasi, dan stok menu jualan kamu.</p>
+      </div>
+      <img src="gerobak.png" alt="">
+    </div>
+
+    <!-- Ringkasan Stat Cards -->
+    <div class="stats-grid">
+      <div class="card">
+        <div class="s-ic green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3"/></svg></div>
+        <div>
+          <div class="title">Status Toko</div>
+          <div class="value" style="margin-top:6px;"><span id="statusBadge" class="badge off">Offline</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="s-ic navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10l-1 18H8zM7.5 9h9"/></svg></div>
+        <div>
+          <div class="title">Jumlah Menu di Gerobak</div>
+          <div class="value" id="stMenu">0</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="s-ic yellow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg></div>
+        <div>
+          <div class="title">Total Stok</div>
+          <div class="value" id="stStock">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. TAMPILAN DASHBOARD PENJUAL -->
+    <div id="view-dashboard" class="view-section active">
+      <div class="dashboard-body">
+        <div class="map-container">
+          <div class="map-top">
+            <h3>Peta Lokasi Real-Time</h3>
+            <span class="live"><i></i> LIVE</span>
+          </div>
+          <div id="vendorMap"></div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 22px;">
+          <!-- Panel Status Toko -->
+          <div class="form-box">
+            <h3>Status Toko</h3>
+            <p>Buka toko agar gerobak Anda tampil sebagai online di peta pelanggan.</p>
+            <button class="btn" id="toggleStatusBtn" onclick="toggleOnline()">Buka Toko</button>
+          </div>
+
+          <!-- Panel Bagikan Lokasi -->
+          <div class="form-box">
+            <h3>Lokasi Gerobak</h3>
+            <p>Bagikan posisi GPS terkini agar pelanggan bisa melihat gerobak Anda bergerak di peta.</p>
+            <div id="locInfo">Belum membagikan lokasi.</div>
+            <button class="btn" id="shareLocBtn" onclick="toggleShareLocation()">Bagikan Lokasi Terkini</button>
+          </div>
+
+          <!-- Panel Info Katalog -->
+          <div class="form-box tip">
+            <h3>Pilih Katalog Master</h3>
+            <p>Klik menu "Katalog Master Produk" di panel kiri untuk memasukkan produk pilihan admin ke menu jualan Anda.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. TAMPILAN DAFTAR MENU DI GEROBAK ANDA -->
+    <div id="view-menu" class="view-section">
+      <div class="table-container">
+        <h3>Daftar Menu di Gerobak Anda</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Gambar</th>
+              <th>Nama Produk</th>
+              <th>Harga</th>
+              <th>Stok</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="vendorMenuBody">
+            <!-- Diisi otomatis dari JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 3. TAMPILAN KATALOG MASTER PRODUK -->
+    <div id="view-catalog" class="view-section">
+      <div class="table-container">
+        <h3>Katalog Master Produk</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Gambar</th>
+              <th>Nama Produk</th>
+              <th>Harga</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="catalogTableBody">
+            <!-- Diisi otomatis dari JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+    
+    <!-- 4. TAMPILAN PESANAN MASUK -->
+    <div id="view-orders" class="view-section">
+      <div class="table-container">
+        <h3>Pesanan Masuk</h3>
+        <p class="ord-note">Pilih satu pesanan, lalu klik "Cetak Struk" di bagian bawah. Stok menu sudah otomatis berkurang saat customer menekan Simpan.</p>
+        <div class="ord-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th></th>
+              <th>Kode</th>
+              <th>Customer</th>
+              <th>Telepon</th>
+              <th>Waktu</th>
+              <th>Rincian</th>
+              <th>Metode</th>
+              <th>Bukti</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="orderBody">
+            <!-- Diisi otomatis dari JavaScript -->
+          </tbody>
+        </table>
+        </div>
+        <div class="ord-foot">
+          <button class="btn" id="printBtn" onclick="printSelected()" disabled>Cetak Struk</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  
+  <!-- Tampilan Struk -->
+  <div id="strukOv" class="ui-ov" hidden>
+    <div class="strk-wrap">
+      <div id="strukPaper"></div>
+      <div class="strk-actions">
+        <button type="button" class="ui-b ghost" onclick="closeStruk()">Tutup</button>
+        <button type="button" class="ui-b" onclick="window.print()">Cetak / Simpan PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // Fungsi ganti tampilan menu sidebar kiri
+    function switchView(viewName, event) {
+      if (event) event.preventDefault();
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('#sidebar .nav-item').forEach(el => el.classList.remove('active'));
+
+      const targetView = document.getElementById('view-' + viewName);
+      const targetNav = document.getElementById('nav-' + viewName);
+      if (targetView) targetView.classList.add('active');
+      if (targetNav) targetNav.classList.add('active');
+
+      if (viewName === 'dashboard' && typeof map !== 'undefined') {
+        setTimeout(() => map.invalidateSize(), 100);
+      }
+    }
+
+    // ---------- UI: dialog custom pengganti alert/confirm/prompt bawaan browser (tombol "Oke") ----------
+    const UI = (() => {
+      const IC = {
+        ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+        warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.5v6"/><path d="M12 17v.01"/><circle cx="12" cy="12" r="9.5"/></svg>',
+        danger: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+        edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg>'
+      };
+      function open(o) {
+        return new Promise(resolve => {
+          const ov = document.createElement('div'); ov.className = 'ui-ov';
+          ov.innerHTML = `<div class="ui-md" role="dialog" aria-modal="true">
+            <div class="ui-ic ${o.tone}">${IC[o.tone]}</div>
+            <h4 class="ui-t"></h4><p class="ui-m"></p>
+            ${o.input ? '<input class="ui-in" type="text" inputmode="numeric" autocomplete="off">' : ''}
+            <div class="ui-ac">${o.cancel ? '<button type="button" class="ui-b ghost" data-r="c"></button>' : ''}<button type="button" class="ui-b" data-r="o"></button></div>
+          </div>`;
+          ov.querySelector('.ui-t').textContent = o.title;
+          ov.querySelector('.ui-m').textContent = o.message;
+          ov.querySelector('[data-r="o"]').textContent = o.ok;
+          if (o.cancel) ov.querySelector('[data-r="c"]').textContent = o.cancel;
+          const inp = ov.querySelector('.ui-in');
+          if (inp) inp.value = o.value == null ? '' : o.value;
+          const prev = document.activeElement;
+          const done = ok => {
+            document.removeEventListener('keydown', key, true);
+            ov.classList.add('out'); setTimeout(() => ov.remove(), 150);
+            if (prev && prev.focus) prev.focus();
+            if (inp) resolve(ok ? inp.value : null);
+            else resolve(o.cancel ? ok : true);
+          };
+          const key = e => {
+            if (e.key === 'Escape') { e.preventDefault(); done(false); }
+            else if (e.key === 'Enter') { e.preventDefault(); done(true); }
+          };
+          ov.addEventListener('click', e => {
+            const b = e.target.closest('[data-r]');
+            if (b) done(b.dataset.r === 'o');
+            else if (e.target === ov && o.cancel) done(false);
+          });
+          document.addEventListener('keydown', key, true);
+          document.body.appendChild(ov);
+          if (inp) { inp.focus(); inp.select(); } else ov.querySelector('[data-r="o"]').focus();
+        });
+      }
+      return {
+        alert(m) {
+          const good = /berhasil|sukses/i.test(m);
+          return open({ tone: good ? 'ok' : 'warn', title: good ? 'Berhasil!' : 'Ups, ada masalah', message: String(m), ok: 'Oke' });
+        },
+        confirm(m) {
+          return open({ tone: 'danger', title: 'Yakin nih?', message: String(m), ok: 'Ya, hapus', cancel: 'Batal' });
+        },
+        prompt(m, def) {
+          return open({ tone: 'edit', title: 'Ubah Stok', message: String(m), input: true, value: def, ok: 'Simpan', cancel: 'Batal' });
+        }
+      };
+    })();
+    window.alert = m => { UI.alert(m); };
+
+    const $ = id => document.getElementById(id);
+    let token = localStorage.getItem('token'), me = null, myCart = null, carts = [], catalog = [];
+    const markers = {};
+
+    // 1. Verifikasi Akses Abang
+    async function initVendor() {
+      if (!token) return logout();
+      try {
+        const rMe = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } });
+        me = await rMe.json();
+        if (!rMe.ok || me.role !== 'abang') {
+          await UI.alert('Akses ditolak! Khusus Abang Gerobak.');
+          return logout();
+        }
+        $('vendorName').textContent = me.username;
+        await loadCartData();
+        await loadMasterCatalog();
+        setInterval(loadCartData, 5000); // Auto update peta & status tiap 5 detik
+      } catch (err) {
+        logout();
+      }
+    }
+
+    // Logout Helper
+    function logout() {
+      localStorage.removeItem('token');
+      window.location.href = '/';
+    }
+    $('logoutBtn').onclick = logout;
+
+    // 2. Inisialisasi Peta Leaflet (posisi & zoom sama seperti admin)
+    const map = L.map('vendorMap').setView([-6.2088, 106.8456], 12);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
+    const ICON = L.icon({ iconUrl: 'gerobak.png', iconSize: [40, 27], iconAnchor: [20, 27] });
+
+    // 3. Ambil Data Gerobak
+    async function loadCartData() {
+      try {
+        const res = await fetch('/api/carts');
+        carts = await res.json();
+        myCart = carts.find(c => c.id === me.cartId);
+        if (!myCart) return;
+
+        $('cartTitle').textContent = myCart.name;
+        const badge = $('statusBadge');
+        const btn = $('toggleStatusBtn');
+        if (myCart.online) {
+          badge.className = 'badge on';
+          badge.textContent = 'Online (Buka)';
+          btn.textContent = 'Tutup Toko';
+          btn.classList.add('btn-stop');
+        } else {
+          badge.className = 'badge off';
+          badge.textContent = 'Offline (Tutup)';
+          btn.textContent = 'Buka Toko';
+          btn.classList.remove('btn-stop');
+        }
+
+        renderStats();
+        renderMap();
+        renderVendorMenu();
+        loadOrders();
+      } catch (e) {
+        console.error('Gagal memperbarui data', e);
+      }
+    }
+
+    // Render Stats Kartu
+    function renderStats() {
+      const menu = myCart.menu || [];
+      $('stMenu').textContent = menu.length;
+      $('stStock').textContent = menu.reduce((sum, m) => sum + (m.stock !== undefined ? m.stock : 0), 0);
+    }
+
+    // Render Marker Peta
+    function renderMap() {
+      const seen = new Set();
+      carts.forEach(c => {
+        seen.add(c.id);
+        const mine = c.id === myCart.id;
+        let m = markers[c.id];
+        if (!m) {
+          m = markers[c.id] = L.marker([c.lat, c.lng], { icon: ICON }).addTo(map)
+            .bindPopup(`<b>${c.name}</b>${mine ? ' (Gerobak Anda)' : ''}<br>Abang: ${c.abang}<br>Status: ${c.online ? 'Buka' : 'Tutup'}`);
+        } else {
+          m.setLatLng([c.lat, c.lng]);
+          m.setPopupContent(`<b>${c.name}</b>${mine ? ' (Gerobak Anda)' : ''}<br>Abang: ${c.abang}<br>Status: ${c.online ? 'Buka' : 'Tutup'}`);
+        }
+        m.setOpacity(c.online ? 1 : 0.4);
+      });
+      Object.keys(markers).forEach(id => {
+        if (!seen.has(id)) { map.removeLayer(markers[id]); delete markers[id]; }
+      });
+    }
+
+    // Render Menu di Gerobak Sendiri
+    function renderVendorMenu() {
+      const tbody = $('vendorMenuBody');
+      const menu = myCart.menu || [];
+      if (!menu.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty">Belum ada menu dipilih. Silakan pilih dari menu "Katalog Master Produk" di panel kiri.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = menu.map(m => `
+        <tr class="${m.available === false ? 'soldout' : ''}">
+          <td>${m.image ? `<img class="thumb" src="${m.image}" alt="">` : '<span class="noimg">No<br>Image</span>'}</td>
+          <td><b>${m.name}</b>${m.available === false ? '<span class="sold-tag">Habis terjual</span>' : ''}</td>
+          <td><span class="price">Rp ${m.price.toLocaleString()}</span></td>
+          <td><span class="stock ${(m.stock !== undefined ? m.stock : 0) === 0 ? 'zero' : ((m.stock !== undefined ? m.stock : 0) <= 5 ? 'low' : '')}">${m.stock !== undefined ? m.stock : 0}</span></td>
+          <td class="act">
+            <button class="btn-warn ${m.available === false ? 'restore' : ''}" onclick="toggleSoldOut('${m.id}')">${m.available === false ? 'Tersedia' : 'Habis'}</button>
+            <button class="btn-danger" onclick="deleteMenu('${m.id}')">Hapus</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Toggle Status Online/Offline
+    async function toggleOnline() {
+      const newStatus = !myCart.online;
+      await fetch(`/api/carts/${myCart.id}/online`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify({ online: newStatus })
+      });
+      loadCartData();
+    }
+
+    // Ambil Katalog Master
+    async function loadMasterCatalog() {
+      try {
+        const res = await fetch('/api/catalog');
+        catalog = await res.json();
+        const tbody = $('catalogTableBody');
+        if (!catalog.length) {
+          tbody.innerHTML = '<tr><td colspan="4" class="empty">Belum ada produk master dari admin</td></tr>';
+          return;
+        }
+        tbody.innerHTML = catalog.map(p => `
+          <tr>
+            <td>
+              ${p.image ? `<img class="thumb" src="${p.image}" alt="" />` : '<span class="noimg">No<br>Image</span>'}
+            </td>
+            <td><b>${p.name}</b></td>
+            <td><span class="price">Rp ${p.price.toLocaleString()}</span></td>
+            <td class="act">
+              <button class="btn-sm btn-add" onclick="addToMyCart('${p.id}')">Tambahkan ke Gerobak</button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (e) {
+        console.error('Gagal memuat master katalog', e);
+      }
+    }
+
+    // Tambah Produk ke Gerobak dari Katalog
+    async function addToMyCart(productId) {
+      try {
+        const res = await fetch(`/api/carts/${myCart.id}/menu`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ productId })
+        });
+        const result = await res.json();
+        if (!res.ok) throw new Error(result.error || 'Gagal menambah menu');
+        alert('Produk berhasil ditambahkan ke gerobak Anda!');
+        loadCartData();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    // Tandai menu Habis / Tersedia lagi (langsung tersinkron ke tampilan customer)
+    async function toggleSoldOut(itemId) {
+      const item = (myCart.menu || []).find(m => m.id === itemId);
+      if (!item) return;
+      const newAvailable = item.available === false; // kalau sekarang habis -> jadikan tersedia, dan sebaliknya
+      item.available = newAvailable;                 // update tampilan langsung tanpa nunggu server
+      renderVendorMenu();
+      try {
+        const res = await fetch(`/api/carts/${myCart.id}/menu/${itemId}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ available: newAvailable })
+        });
+        if (!res.ok) throw new Error('Gagal mengubah status menu');
+      } catch (err) {
+        alert(err.message);
+      }
+      loadCartData();
+    }
+
+    // Hapus Menu dari Gerobak
+    async function deleteMenu(itemId) {
+      if (!await UI.confirm('Yakin ingin menghapus menu ini dari gerobak?')) return;
+      await fetch(`/api/carts/${myCart.id}/menu/${itemId}`, {
+        method: 'DELETE',
+        headers: { Authorization: 'Bearer ' + token }
+      });
+      loadCartData();
+    }
+
+    // Bagikan Lokasi Terkini (GPS -> PUT /api/carts/:id/location)
+    let watchId = null, lastSent = 0, firstFix = true;
+
+    function toggleShareLocation() {
+      if (watchId !== null) return stopShareLocation();
+      if (!navigator.geolocation) return alert('Browser tidak mendukung GPS');
+      if (!myCart) return alert('Data gerobak belum termuat, coba lagi sebentar');
+
+      firstFix = true;
+      $('locInfo').textContent = 'Mencari lokasi...';
+      watchId = navigator.geolocation.watchPosition(sendLocation, err => {
+        stopShareLocation();
+        alert('Lokasi tidak bisa diakses. Cek izin lokasi di browser.');
+      }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 });
+
+      const btn = $('shareLocBtn');
+      btn.textContent = 'Berhenti Bagikan Lokasi';
+      btn.classList.add('btn-stop');
+    }
+
+    async function sendLocation(pos) {
+      const now = Date.now();
+      if (now - lastSent < 5000) return; // kirim maksimal tiap 5 detik
+      lastSent = now;
+      const lat = pos.coords.latitude, lng = pos.coords.longitude;
+      try {
+        const r = await fetch(`/api/carts/${myCart.id}/location`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ lat, lng })
+        });
+        if (!r.ok) throw new Error('Gagal mengirim lokasi');
+        $('locInfo').textContent = 'Lokasi dibagikan · update ' + new Date().toLocaleTimeString('id-ID');
+        if (firstFix) { map.setView([lat, lng], 16); firstFix = false; }
+        loadCartData();
+      } catch (err) {
+        $('locInfo').textContent = err.message;
+      }
+    }
+
+    function stopShareLocation() {
+      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+      watchId = null;
+      const btn = $('shareLocBtn');
+      btn.textContent = 'Bagikan Lokasi Terkini';
+      btn.classList.remove('btn-stop');
+      $('locInfo').textContent = 'Belum membagikan lokasi.';
+    }
+
+        // ---------- PESANAN MASUK & CETAK STRUK ----------
+    let orders = [], selOrderId = null;
+    const escV = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const rpV = n => 'Rp ' + Number(n).toLocaleString('id-ID');
+    const fmtDT = t => new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const payLabel = m => m === 'qris' ? 'QRIS' : 'Transfer Bank BCA';
+
+    async function loadOrders() {
+      if (!myCart) return;
+      try {
+        const r = await fetch(`/api/carts/${myCart.id}/orders`, { headers: { Authorization: 'Bearer ' + token } });
+        if (!r.ok) return;
+        orders = await r.json();
+        renderOrders();
+      } catch (e) {
+        console.error('Gagal memuat pesanan', e);
+      }
+    }
+
+    function renderOrders() {
+      if (selOrderId && !orders.some(o => o.id === selOrderId)) selOrderId = null;
+      const newCount = orders.filter(o => o.status === 'baru').length;
+      $('ordBadge').textContent = newCount;
+      $('ordBadge').hidden = newCount === 0;
+      $('printBtn').disabled = !selOrderId;
+
+      const tbody = $('orderBody');
+      if (!orders.length) {
+        tbody.innerHTML = '<tr><td colspan="9" class="empty">Belum ada pesanan masuk.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = orders.map(o => `
+        <tr class="ord-row ${o.id === selOrderId ? 'sel' : ''}" onclick="selectOrder('${o.id}')">
+          <td><input type="radio" class="ord-radio" name="ordSel" ${o.id === selOrderId ? 'checked' : ''}></td>
+          <td><b>${escV(o.code)}</b></td>
+          <td>${escV(o.customerName)}</td>
+          <td>${escV(o.customerPhone)}</td>
+          <td>${fmtDT(o.orderedAt)}</td>
+          <td><ul class="ord-items">${o.items.map(i => `<li>${i.qty}× ${escV(i.name)}</li>`).join('')}</ul><b>${rpV(o.total)}</b></td>
+          <td>${payLabel(o.method)}</td>
+          <td><a href="${escV(o.proof)}" target="_blank" rel="noopener"><img class="thumb" src="${escV(o.proof)}" alt="Bukti"></a></td>
+          <td><span class="st ${o.status}">${o.status === 'baru' ? 'Siap diambil' : 'Struk dicetak'}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function selectOrder(id) {
+      selOrderId = id;
+      renderOrders();
+    }
+
+    async function printSelected() {
+      if (!selOrderId) return alert('Pilih salah satu pesanan dulu.');
+      try {
+        const r = await fetch(`/api/carts/${myCart.id}/orders/${selOrderId}/print`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + token }
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Gagal mencetak struk');
+        showStruk(d.receipt);
+        loadCartData();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    function showStruk(rc) {
+      const items = rc.items.map(i => `
+        <div class="strk-it">
+          <div>${escV(i.name)}</div>
+          <div class="strk-r"><span>${i.qty} x ${rpV(i.price)}</span><span>${rpV(i.subtotal)}</span></div>
+        </div>`).join('');
+      const qty = rc.items.reduce((s, i) => s + i.qty, 0);
+      const d = new Date(rc.orderedAt);
+      $('strukPaper').innerHTML = `
+        <div class="strk-head">
+          <img src="gerobak.png" alt="">
+          <h4>KOPI SEJUTA JIWA</h4>
+          <p>Gerobak ${escV(rc.cartName)}</p>
+          <p>Abang: ${escV(rc.abang)}</p>
+        </div>
+        <div class="strk-dash"></div>
+        <div class="strk-r"><span>No. Struk</span><span>${escV(rc.no)}</span></div>
+        <div class="strk-r"><span>Kode Pesanan</span><span>${escV(rc.orderCode)}</span></div>
+        <div class="strk-r"><span>Tanggal</span><span>${d.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}</span></div>
+        <div class="strk-r"><span>Jam</span><span>${d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</span></div>
+        <div class="strk-r"><span>Customer</span><span>${escV(rc.customerName)}</span></div>
+        <div class="strk-r"><span>Telepon</span><span>${escV(rc.customerPhone)}</span></div>
+        <div class="strk-dash"></div>
+        ${items}
+        <div class="strk-dash"></div>
+        <div class="strk-r"><span>Jumlah Item</span><span>${qty}</span></div>
+        <div class="strk-r strk-tot"><span>TOTAL</span><span>${rpV(rc.total)}</span></div>
+        <div class="strk-r"><span>Metode Bayar</span><span>${payLabel(rc.method)}</span></div>
+        <div class="strk-r"><span>Status</span><span>LUNAS</span></div>
+        <div class="strk-dash"></div>
+        <div class="strk-ty">
+          <p>Terima kasih sudah jajan di</p>
+          <p><b>KOPI SEJUTA JIWA</b></p>
+          <p>Selamat menikmati kopinya!</p>
+          <p>Simpan struk ini sebagai bukti pembelian.</p>
+          <p>Dicetak: ${fmtDT(rc.printedAt)}</p>
+        </div>`;
+      $('strukOv').hidden = false;
+    }
+
+    function closeStruk() {
+      $('strukOv').hidden = true;
+    }
+
+    // Jalankan Saat Halaman Dimuat
+    initVendor();
+  </script>
+  <script src="riwayat.js"></script>
+</body>
+</html>
