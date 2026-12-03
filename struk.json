@@ -166,9 +166,9 @@
       "proof": "/bukti_pembayaran/1796113153304-757333852.jpg",
       "orderedAt": 1796113139350,
       "createdAt": 1796113153313,
-      "status": "baru",
-      "printedAt": null,
-      "receiptId": null
+      "status": "selesai",
+      "printedAt": 1796195767126,
+      "receiptId": "841374b7819d"
     },
     {
       "id": "de1889547f7a",
@@ -225,9 +225,9 @@
       "proof": "/bukti_pembayaran/1796113825823-487023320.jpg",
       "orderedAt": 1796113807681,
       "createdAt": 1796113825836,
-      "status": "baru",
-      "printedAt": null,
-      "receiptId": null
+      "status": "selesai",
+      "printedAt": 1796194693902,
+      "receiptId": "646399923558"
     }
   ],
   "receipts": [
@@ -285,6 +285,61 @@
       "method": "bank",
       "orderedAt": 1795925268862,
       "printedAt": 1795925339959
+    },
+    {
+      "id": "646399923558",
+      "no": "STR-00003",
+      "orderId": "52057d14cc9a",
+      "orderCode": "SJ-18401F",
+      "cartId": "07e67039f6d6",
+      "cartName": "royyy",
+      "abang": "roy1",
+      "customerName": "ccc-yyy",
+      "customerPhone": "098765567890",
+      "items": [
+        {
+          "menuId": "a7a26a8d306f",
+          "name": "es kopi susu",
+          "price": 25000,
+          "qty": 3,
+          "subtotal": 75000
+        }
+      ],
+      "total": 75000,
+      "method": "qris",
+      "orderedAt": 1796113807681,
+      "printedAt": 1796194693902
+    },
+    {
+      "id": "841374b7819d",
+      "no": "STR-00004",
+      "orderId": "2999c0b42b6c",
+      "orderCode": "SJ-BF7E18",
+      "cartId": "07e67039f6d6",
+      "cartName": "royyy",
+      "abang": "roy1",
+      "customerName": "ccc-yyy",
+      "customerPhone": "098765567890",
+      "items": [
+        {
+          "menuId": "4d64f3101c74",
+          "name": "americano ice",
+          "price": 15000,
+          "qty": 1,
+          "subtotal": 15000
+        },
+        {
+          "menuId": "a7a26a8d306f",
+          "name": "es kopi susu",
+          "price": 25000,
+          "qty": 1,
+          "subtotal": 25000
+        }
+      ],
+      "total": 40000,
+      "method": "qris",
+      "orderedAt": 1796113139350,
+      "printedAt": 1796195767126
     }
   ]
 }
