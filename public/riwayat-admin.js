@@ -1,4 +1,4 @@
-  /* ==========================================================================
+/* ==========================================================================
    RIWAYAT PEMESANAN + STRUK  (khusus dashboard ADMIN - dipakai oleh admin.html)
    --------------------------------------------------------------------------
    Isi riwayat sama persis seperti di dashboard abang gerobak, tapi admin
@@ -28,6 +28,7 @@
   const _now = new Date();
   let viewMonth = _now.getFullYear() === TAHUN ? _now.getMonth() : 0; // 0 = Januari ... 11 = Desember
 
+  let mode = 'detail';   // 'detail' = Rincian Transaksi (per gerobak) | 'recap' = Rekapitulasi Semua Gerobak
   let selCartId = null;  // gerobak yang sedang dilihat admin
   let orders = [];       // transaksi gerobak terpilih
   let allOrders = [];    // gabungan transaksi seluruh gerobak
@@ -49,6 +50,13 @@
   // ---------- 1. CSS ----------
   function injectStyle() {
     const css = `
+      .ra-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 6px; margin-bottom: 16px;
+                 background: var(--cream); border: 1px solid var(--line); border-radius: 16px; }
+      .ra-tab { border: 0; border-radius: 12px; padding: 11px 14px; background: transparent; color: var(--mut);
+                font: 800 13px var(--font); cursor: pointer; transition: background .15s, color .15s, box-shadow .15s; }
+      .ra-tab.active { background: linear-gradient(135deg, var(--red), var(--red-d)); color: #fff;
+                       box-shadow: 0 6px 16px rgba(227,30,36,.28); }
+      .ra-tab:not(.active):hover { color: var(--navy); background: rgba(255,255,255,.7); }
       .ra-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
       .ra-top h3 { flex: 1; margin: 0; justify-content: center; text-align: center; }
       .ra-top h3::before { display: none; }
@@ -118,6 +126,11 @@
       .ra-tx ul { margin: 0 0 6px; padding: 0; list-style: none; font-size: 13px; color: var(--ink); }
       .ra-tx-bot { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12.5px; color: var(--mut); font-weight: 700; }
       .ra-tx-bot b { font-size: 14px; color: var(--red-d); }
+      .ra-rcp-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 15px;
+                    border: 1px solid var(--line); border-radius: 16px; background: var(--cream); }
+      .ra-rcp-info b { display: block; font-size: 14.5px; font-weight: 800; color: var(--navy); }
+      .ra-rcp-info span { display: block; font-size: 12px; font-weight: 600; color: var(--mut); margin-top: 2px; }
+      .ra-rcp-val { font-size: 15px; font-weight: 800; color: var(--red-d); white-space: nowrap; }
       .ra-strk-btn { margin-top: 10px; width: 100%; border: 0; border-radius: 12px; padding: 10px; cursor: pointer;
                      background: var(--navy-l); color: var(--navy); font: 800 13px var(--font); transition: background .15s, color .15s; }
       .ra-strk-btn:hover { background: var(--navy); color: #fff; }
@@ -146,6 +159,7 @@
       .ra-b.ghost { background: #F4EEE9; color: var(--ink); }
 
       @media (max-width: 560px) {
+        .ra-tabs { grid-template-columns: 1fr; }
         .ra-stats { grid-template-columns: 1fr; }
         .ra-grid { gap: 4px; }
         .ra-day { min-height: 40px; border-radius: 10px; font-size: 13px; }
@@ -185,14 +199,20 @@
     view.className = 'view-section';
     view.innerHTML = `
       <div class="table-container">
-        <label class="ra-label" for="raCart">Pilih Gerobak</label>
-        <select class="ra-select" id="raCart"></select>
+        <div class="ra-tabs" role="tablist">
+          <button type="button" class="ra-tab active" id="raTabDetail" data-mode="detail">Rincian Transaksi</button>
+          <button type="button" class="ra-tab" id="raTabRecap" data-mode="recap">Rekapitulasi Semua Gerobak</button>
+        </div>
+        <div id="raCartWrap">
+          <label class="ra-label" for="raCart">Pilih Gerobak</label>
+          <select class="ra-select" id="raCart"></select>
+        </div>
         <div class="ra-top">
           <button class="ra-nav" id="raPrev" type="button" aria-label="Bulan sebelumnya">‹</button>
           <h3 id="raTitle">Riwayat Pemesanan</h3>
           <button class="ra-nav" id="raNext" type="button" aria-label="Bulan berikutnya">›</button>
         </div>
-        <p class="ra-note">Klik tanggal untuk melihat riwayat transaksi dan struk pada hari itu.</p>
+        <p class="ra-note" id="raNote">Klik tanggal untuk melihat riwayat transaksi dan struk pada hari itu.</p>
         <div class="ra-stats" id="raStats"></div>
         <button class="btn ra-month-btn" id="raMonthBtn" type="button"></button>
         <div class="ra-grid" id="raGrid"></div>
@@ -247,6 +267,8 @@
     document.body.appendChild(so);
 
     // interaksi
+    el('raTabDetail').addEventListener('click', () => setMode('detail'));
+    el('raTabRecap').addEventListener('click', () => setMode('recap'));
     el('raCart').addEventListener('change', () => {
       selCartId = el('raCart').value;
       orders = [];
@@ -273,6 +295,19 @@
       if (e.key !== 'Escape') return;
       if (!so.hidden) closeStruk(); else closePopup();
     });
+  }
+
+  function setMode(nextMode) {
+    if (mode === nextMode) return;
+    mode = nextMode;
+    closePopup();
+    el('raTabDetail').classList.toggle('active', mode === 'detail');
+    el('raTabRecap').classList.toggle('active', mode === 'recap');
+    el('raCartWrap').hidden = mode !== 'detail';
+    el('raNote').textContent = mode === 'detail'
+      ? 'Klik tanggal untuk melihat riwayat transaksi dan struk pada hari itu.'
+      : 'Klik tanggal untuk melihat rekapitulasi total transaksi dari semua gerobak pada hari itu.';
+    renderCalendar();
   }
 
   // ---------- 3. Pilih gerobak & ambil data ----------
@@ -315,6 +350,12 @@
       const results = await Promise.all(
         list.map(c => fetch('/api/carts/' + c.id + '/orders', { headers: h })
           .then(r => r.ok ? r.json() : [])
+          .then(arr => Array.isArray(arr) ? arr.map(o => ({
+            ...o,
+            cartId: o.cartId || c.id,
+            cartName: o.cartName || c.name,
+            abang: o.abang || c.abang
+          })) : [])
           .catch(() => []))
       );
       allOrders = results.flat();
@@ -328,6 +369,10 @@
     renderCalendar();
     await loadAllOrders();
     renderPopularity();
+    if (mode === 'recap') {
+      renderCalendar();
+      renderPopup();
+    }
     if (!selCartId) { orders = []; receipts = []; renderCalendar(); return; }
 
     const id = selCartId;
@@ -349,7 +394,8 @@
 
   // transaksi pada bulan yang sedang dilihat (tahun TAHUN)
   function monthOrders() {
-    return orders.filter(o => {
+    const source = mode === 'recap' ? allOrders : orders;
+    return source.filter(o => {
       const t = timeOf(o);
       return t.getFullYear() === TAHUN && t.getMonth() === viewMonth;
     });
@@ -384,10 +430,10 @@
       <div class="ra-stat"><span>Kopi terjual</span><b>${mo.reduce((s, o) => s + cups(o), 0)}</b></div>
       <div class="ra-stat"><span>Total transaksi</span><b>${rupiah(mo.reduce((s, o) => s + o.total, 0))}</b></div>`;
 
-    el('raMonthBtn').textContent = 'Lihat riwayat 1–' + days + ' ' + BULAN[m] + ' ' + y;
+    el('raMonthBtn').textContent = (mode === 'recap' ? 'Lihat rekapitulasi 1–' : 'Lihat riwayat 1–') + days + ' ' + BULAN[m] + ' ' + y;
 
     let h = HARI.map(d => `<div class="ra-dow">${d}</div>`).join('');
-    for (let i = 0; i < offset; i++) h += '<div class="ra-blank"></div>';
+    for (let i = 0; i < offset; i++) h += '<div class="rw-blank ra-blank"></div>';
     for (let d = 1; d <= days; d++) {
       const cls = (isCur && d === now.getDate() ? ' today' : '') + (perDay[d] ? ' has' : '');
       h += `<button type="button" class="ra-day${cls}" data-day="${d}">
@@ -414,11 +460,64 @@
 
     const y = TAHUN, m = viewMonth;
     const days = new Date(y, m + 1, 0).getDate();
-    const cart = cartList().find(c => c.id === selCartId);
-    const cartName = cart ? cart.name : '';
-
     let list = monthOrders();
     let title, sub;
+
+    if (mode === 'recap') {
+      if (sel.type === 'day') {
+        list = list.filter(o => timeOf(o).getDate() === sel.day);
+        title = 'Rekap ' + sel.day + ' ' + BULAN[m] + ' ' + y;
+        sub = 'Semua Gerobak · ' + list.length + ' transaksi';
+      } else {
+        title = 'Rekap 1–' + days + ' ' + BULAN[m] + ' ' + y;
+        sub = 'Semua Gerobak · ' + list.length + ' transaksi sebulan penuh';
+      }
+
+      const grouped = new Map();
+      cartList().forEach(c => {
+        grouped.set(c.id, { cartName: c.name, abang: c.abang, count: 0, cups: 0, total: 0 });
+      });
+      list.forEach(o => {
+        const key = o.cartId || o.cartName || 'unknown';
+        const cart = cartList().find(c => c.id === o.cartId);
+        if (!grouped.has(key)) {
+          grouped.set(key, {
+            cartName: cart ? cart.name : (o.cartName || 'Gerobak'),
+            abang: cart ? cart.abang : (o.abang || '-'),
+            count: 0,
+            cups: 0,
+            total: 0
+          });
+        }
+        const g = grouped.get(key);
+        g.count += 1;
+        g.cups += cups(o);
+        g.total += Number(o.total) || 0;
+      });
+
+      const rows = Array.from(grouped.values()).filter(g => g.count > 0 || cartList().length > 0);
+
+      el('raPopTitle').textContent = title;
+      el('raPopSub').textContent = sub;
+
+      el('raList').innerHTML = list.length
+        ? rows.map(g => `
+            <div class="ra-rcp-row">
+              <div class="ra-rcp-info">
+                <b>${esc(g.cartName)}</b>
+                <span>Abang ${esc(g.abang)} · ${g.count} transaksi · ${g.cups} kopi</span>
+              </div>
+              <div class="ra-rcp-val">${rupiah(g.total)}</div>
+            </div>`).join('')
+        : '<div class="ra-empty">Belum ada transaksi pada periode ini.</div>';
+
+      el('raCups').textContent = list.reduce((s, o) => s + cups(o), 0) + ' kopi';
+      el('raSum').textContent = rupiah(list.reduce((s, o) => s + o.total, 0));
+      return;
+    }
+
+    const cart = cartList().find(c => c.id === selCartId);
+    const cartName = cart ? cart.name : '';
 
     if (sel.type === 'day') {
       list = list.filter(o => timeOf(o).getDate() === sel.day);
