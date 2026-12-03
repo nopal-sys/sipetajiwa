@@ -81,9 +81,9 @@
       "proof": "/bukti_pembayaran/1795926355273-399984600.jpg",
       "orderedAt": 1795926318894,
       "createdAt": 1795926355275,
-      "status": "baru",
-      "printedAt": null,
-      "receiptId": null
+      "status": "selesai",
+      "printedAt": 1796264457303,
+      "receiptId": "9d78f9b79335"
     },
     {
       "id": "eb3f1d9acb01",
@@ -228,6 +228,32 @@
       "status": "selesai",
       "printedAt": 1796194693902,
       "receiptId": "646399923558"
+    },
+    {
+      "id": "ae0712525266",
+      "code": "SJ-FF21EE",
+      "cartId": "07e67039f6d6",
+      "cartName": "royyy",
+      "abang": "roy1",
+      "customerName": "roy-cih",
+      "customerPhone": "081211117364",
+      "items": [
+        {
+          "menuId": "a7a26a8d306f",
+          "name": "es kopi susu",
+          "price": 25000,
+          "qty": 1,
+          "subtotal": 25000
+        }
+      ],
+      "total": 25000,
+      "method": "bank",
+      "proof": "/bukti_pembayaran/1796264655433-540332221.jpg",
+      "orderedAt": 1796264633399,
+      "createdAt": 1796264655440,
+      "status": "selesai",
+      "printedAt": 1796264679425,
+      "receiptId": "8baf03ef3074"
     }
   ],
   "receipts": [
@@ -340,6 +366,54 @@
       "method": "qris",
       "orderedAt": 1796113139350,
       "printedAt": 1796195767126
+    },
+    {
+      "id": "9d78f9b79335",
+      "no": "STR-00005",
+      "orderId": "fd32570f0d52",
+      "orderCode": "SJ-171621",
+      "cartId": "07e67039f6d6",
+      "cartName": "royyy",
+      "abang": "roy1",
+      "customerName": "nopal-sys",
+      "customerPhone": "082313207373",
+      "items": [
+        {
+          "menuId": "4d64f3101c74",
+          "name": "americano ice",
+          "price": 15000,
+          "qty": 2,
+          "subtotal": 30000
+        }
+      ],
+      "total": 30000,
+      "method": "qris",
+      "orderedAt": 1795926318894,
+      "printedAt": 1796264457303
+    },
+    {
+      "id": "8baf03ef3074",
+      "no": "STR-00006",
+      "orderId": "ae0712525266",
+      "orderCode": "SJ-FF21EE",
+      "cartId": "07e67039f6d6",
+      "cartName": "royyy",
+      "abang": "roy1",
+      "customerName": "roy-cih",
+      "customerPhone": "081211117364",
+      "items": [
+        {
+          "menuId": "a7a26a8d306f",
+          "name": "es kopi susu",
+          "price": 25000,
+          "qty": 1,
+          "subtotal": 25000
+        }
+      ],
+      "total": 25000,
+      "method": "bank",
+      "orderedAt": 1796264633399,
+      "printedAt": 1796264679425
     }
   ]
 }

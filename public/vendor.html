@@ -798,18 +798,19 @@
     }
 
     function renderOrders() {
-      if (selOrderId && !orders.some(o => o.id === selOrderId)) selOrderId = null;
-      const newCount = orders.filter(o => o.status === 'baru').length;
+      const activeOrders = orders.filter(o => o.status === 'baru');
+      if (selOrderId && !activeOrders.some(o => o.id === selOrderId)) selOrderId = null;
+      const newCount = activeOrders.length;
       $('ordBadge').textContent = newCount;
       $('ordBadge').hidden = newCount === 0;
       $('printBtn').disabled = !selOrderId;
 
       const tbody = $('orderBody');
-      if (!orders.length) {
+      if (!activeOrders.length) {
         tbody.innerHTML = '<tr><td colspan="9" class="empty">Belum ada pesanan masuk.</td></tr>';
         return;
       }
-      tbody.innerHTML = orders.map(o => `
+      tbody.innerHTML = activeOrders.map(o => `
         <tr class="ord-row ${o.id === selOrderId ? 'sel' : ''}" onclick="selectOrder('${o.id}')">
           <td><input type="radio" class="ord-radio" name="ordSel" ${o.id === selOrderId ? 'checked' : ''}></td>
           <td><b>${escV(o.code)}</b></td>
@@ -838,6 +839,7 @@
         });
         const d = await r.json();
         if (!r.ok) throw new Error(d.error || 'Gagal mencetak struk');
+        selOrderId = null;
         showStruk(d.receipt);
         loadCartData();
       } catch (err) {

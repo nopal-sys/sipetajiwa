@@ -101,7 +101,7 @@
       "lat": -6.333914075965527,
       "lng": 107.03021,
       "online": true,
-      "updated": 1796113825835,
+      "updated": 1796264655439,
       "menu": [
         {
           "id": "4d64f3101c74",
@@ -119,7 +119,7 @@
           "price": 25000,
           "image": "/catalog/imagesmenu/1793907423367-493580271.jpg",
           "available": true,
-          "stock": 6
+          "stock": 5
         }
       ]
     },
