@@ -254,6 +254,34 @@
       "status": "selesai",
       "printedAt": 1796264679425,
       "receiptId": "8baf03ef3074"
+    },
+    {
+      "id": "05f923f2eab0",
+      "code": "SJ-A60988",
+      "cartId": "07e67039f6d6",
+      "cartName": "royyy",
+      "abang": "roy1",
+      "customerName": "roy-cih",
+      "customerPhone": "081211117364",
+      "items": [
+        {
+          "menuId": "4d64f3101c74",
+          "name": "americano ice",
+          "price": 15000,
+          "qty": 1,
+          "subtotal": 15000
+        }
+      ],
+      "total": 15000,
+      "method": "qris",
+      "proof": "/bukti_pembayaran/1798315086022-596975512.jpg",
+      "orderedAt": 1798315072610,
+      "createdAt": 1798315086068,
+      "updatedAt": 1798315150582,
+      "status": "selesai",
+      "printedAt": 1798315150582,
+      "completedAt": 1798315150582,
+      "receiptId": "9e0d8636200b"
     }
   ],
   "receipts": [
@@ -414,6 +442,30 @@
       "method": "bank",
       "orderedAt": 1796264633399,
       "printedAt": 1796264679425
+    },
+    {
+      "id": "9e0d8636200b",
+      "no": "STR-00007",
+      "orderId": "05f923f2eab0",
+      "orderCode": "SJ-A60988",
+      "cartId": "07e67039f6d6",
+      "cartName": "royyy",
+      "abang": "roy1",
+      "customerName": "roy-cih",
+      "customerPhone": "081211117364",
+      "items": [
+        {
+          "menuId": "4d64f3101c74",
+          "name": "americano ice",
+          "price": 15000,
+          "qty": 1,
+          "subtotal": 15000
+        }
+      ],
+      "total": 15000,
+      "method": "qris",
+      "orderedAt": 1798315072610,
+      "printedAt": 1798315150582
     }
   ]
 }

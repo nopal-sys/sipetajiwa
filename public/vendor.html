@@ -115,6 +115,8 @@
     button.btn:active { transform: scale(.98); }
     button.btn.btn-stop { background: linear-gradient(135deg, var(--navy), var(--navy-d)); box-shadow: 0 8px 20px rgba(27,31,107,.35); }
     button.btn.btn-stop:hover { box-shadow: 0 12px 26px rgba(27,31,107,.45); }
+    button.btn-sec { background: linear-gradient(135deg, var(--navy), var(--navy-d)); box-shadow: 0 8px 20px rgba(27,31,107,.28); }
+    button.btn-sec:hover { box-shadow: 0 12px 26px rgba(27,31,107,.38); }
     button.btn-sm { background: var(--navy-l); color: var(--navy); border: none; padding: 8px 14px; border-radius: 10px; cursor: pointer; font: 800 12.5px var(--font); margin-right: 6px; transition: background .15s, color .15s; }
     button.btn-sm:hover { background: var(--navy); color: #fff; }
     button.btn-sm.btn-add { background: linear-gradient(135deg, var(--red), var(--red-d)); color: #fff; margin-right: 0; box-shadow: 0 6px 14px rgba(227,30,36,.3); }
@@ -203,21 +205,24 @@
             background: linear-gradient(135deg, var(--red), var(--red-d)); box-shadow: 0 8px 20px rgba(227,30,36,.35); transition: transform .15s; }
     .ui-b:active { transform: scale(.97); }
     .ui-b.ghost { background: #F4EEE9; color: var(--ink); box-shadow: none; }
-    
+
     /* ===== Pesanan Masuk & Struk ===== */
     [hidden] { display: none !important; }
     .nav-badge { margin-left: auto; min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--yellow); color: var(--navy); font-size: 11.5px; font-weight: 800; text-align: center; }
     .ord-note { font-size: 13px; color: var(--mut); margin: 0 0 14px; }
     .st { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; }
-    .st.baru { background: #FFF3C4; color: #8A5E00; }
-    .st.selesai { background: var(--ok-bg); color: var(--ok); }
+    .st.verifikasi { background: #FFF3C4; color: #8A5E00; }
+    .st.sedang_dibuat { background: var(--navy-l); color: var(--navy); }
+    .st.siap_diambil { background: var(--ok-bg); color: var(--ok); }
+    .st.selesai { background: #ECEAF4; color: var(--mut); }
     .ord-items { margin: 0; padding: 0; list-style: none; font-size: 13px; white-space: nowrap; }
     tbody tr.ord-row { cursor: pointer; }
     tbody tr.ord-row.sel td { background: var(--red-l); }
     .ord-radio { width: 18px; height: 18px; accent-color: var(--red); }
     #view-orders .table-container { overflow-x: visible; }
     .ord-scroll { overflow-x: auto; }
-    .ord-foot { margin-top: 18px; }
+    .ord-foot { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 640px) { .ord-foot { grid-template-columns: 1fr; } }
     button.btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; transform: none; }
 
     .strk-wrap { width: min(360px, 100%); max-height: 92vh; overflow-y: auto; background: #fff; border-radius: 18px; padding: 24px 20px 18px;
@@ -272,7 +277,7 @@
             Katalog Master Produk
           </a>
         </li>
-                <li class="nav-item" id="nav-orders">
+        <li class="nav-item" id="nav-orders">
           <a href="#" onclick="switchView('orders', event)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M8 6H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-2"/><path d="M9 12h6M9 16h4"/></svg>
             Pesanan
@@ -402,12 +407,12 @@
         </table>
       </div>
     </div>
-    
+
     <!-- 4. TAMPILAN PESANAN MASUK -->
     <div id="view-orders" class="view-section">
       <div class="table-container">
         <h3>Pesanan Masuk</h3>
-        <p class="ord-note">Pilih satu pesanan, lalu klik "Cetak Struk" di bagian bawah. Stok menu sudah otomatis berkurang saat customer menekan Simpan.</p>
+        <p class="ord-note">Pilih satu pesanan untuk memperbarui status (Sedang dibuat, Siap diambil, Selesai) atau klik "Cetak Struk" (otomatis selesai). Stok menu sudah otomatis berkurang saat customer menekan Simpan.</p>
         <div class="ord-scroll">
         <table>
           <thead>
@@ -429,13 +434,14 @@
         </table>
         </div>
         <div class="ord-foot">
+          <button class="btn btn-sec" id="stageBtn" onclick="advanceSelectedOrder()" disabled>Sedang dibuat</button>
           <button class="btn" id="printBtn" onclick="printSelected()" disabled>Cetak Struk</button>
         </div>
       </div>
     </div>
 
   </div>
-  
+
   <!-- Tampilan Struk -->
   <div id="strukOv" class="ui-ov" hidden>
     <div class="strk-wrap">
@@ -703,8 +709,8 @@
     async function toggleSoldOut(itemId) {
       const item = (myCart.menu || []).find(m => m.id === itemId);
       if (!item) return;
-      const newAvailable = item.available === false; // kalau sekarang habis -> jadikan tersedia, dan sebaliknya
-      item.available = newAvailable;                 // update tampilan langsung tanpa nunggu server
+      const newAvailable = item.available === false;
+      item.available = newAvailable;
       renderVendorMenu();
       try {
         const res = await fetch(`/api/carts/${myCart.id}/menu/${itemId}`, {
@@ -751,7 +757,7 @@
 
     async function sendLocation(pos) {
       const now = Date.now();
-      if (now - lastSent < 5000) return; // kirim maksimal tiap 5 detik
+      if (now - lastSent < 5000) return;
       lastSent = now;
       const lat = pos.coords.latitude, lng = pos.coords.longitude;
       try {
@@ -778,12 +784,20 @@
       $('locInfo').textContent = 'Belum membagikan lokasi.';
     }
 
-        // ---------- PESANAN MASUK & CETAK STRUK ----------
+    // ---------- PESANAN MASUK, UPDATE STATUS & CETAK STRUK ----------
     let orders = [], selOrderId = null;
     const escV = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const rpV = n => 'Rp ' + Number(n).toLocaleString('id-ID');
     const fmtDT = t => new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
     const payLabel = m => m === 'qris' ? 'QRIS' : 'Transfer Bank BCA';
+    const normStatus = st => st === 'baru' ? 'verifikasi' : st;
+    const ORDER_STATUS_META = {
+      verifikasi: { label: 'Verifikasi', next: 'sedang_dibuat', nextLabel: 'Sedang dibuat' },
+      sedang_dibuat: { label: 'Sedang dibuat', next: 'siap_diambil', nextLabel: 'Siap diambil' },
+      siap_diambil: { label: 'Siap diambil', next: 'selesai', nextLabel: 'Selesai' },
+      selesai: { label: 'Selesai', next: null, nextLabel: 'Selesai' }
+    };
+    const statusMeta = st => ORDER_STATUS_META[normStatus(st)] || ORDER_STATUS_META.verifikasi;
 
     async function loadOrders() {
       if (!myCart) return;
@@ -798,19 +812,35 @@
     }
 
     function renderOrders() {
-      const activeOrders = orders.filter(o => o.status === 'baru');
+      const activeOrders = orders.filter(o => normStatus(o.status) !== 'selesai');
       if (selOrderId && !activeOrders.some(o => o.id === selOrderId)) selOrderId = null;
       const newCount = activeOrders.length;
       $('ordBadge').textContent = newCount;
       $('ordBadge').hidden = newCount === 0;
-      $('printBtn').disabled = !selOrderId;
+
+      const selected = activeOrders.find(o => o.id === selOrderId) || null;
+      const stageBtn = $('stageBtn');
+      const printBtn = $('printBtn');
+      if (selected) {
+        const meta = statusMeta(selected.status);
+        stageBtn.disabled = !meta.next;
+        stageBtn.textContent = meta.nextLabel;
+        printBtn.disabled = false;
+      } else {
+        stageBtn.disabled = true;
+        stageBtn.textContent = 'Sedang dibuat';
+        printBtn.disabled = true;
+      }
 
       const tbody = $('orderBody');
       if (!activeOrders.length) {
         tbody.innerHTML = '<tr><td colspan="9" class="empty">Belum ada pesanan masuk.</td></tr>';
         return;
       }
-      tbody.innerHTML = activeOrders.map(o => `
+      tbody.innerHTML = activeOrders.map(o => {
+        const st = normStatus(o.status);
+        const meta = statusMeta(st);
+        return `
         <tr class="ord-row ${o.id === selOrderId ? 'sel' : ''}" onclick="selectOrder('${o.id}')">
           <td><input type="radio" class="ord-radio" name="ordSel" ${o.id === selOrderId ? 'checked' : ''}></td>
           <td><b>${escV(o.code)}</b></td>
@@ -820,14 +850,34 @@
           <td><ul class="ord-items">${o.items.map(i => `<li>${i.qty}× ${escV(i.name)}</li>`).join('')}</ul><b>${rpV(o.total)}</b></td>
           <td>${payLabel(o.method)}</td>
           <td><a href="${escV(o.proof)}" target="_blank" rel="noopener"><img class="thumb" src="${escV(o.proof)}" alt="Bukti"></a></td>
-          <td><span class="st ${o.status}">${o.status === 'baru' ? 'Siap diambil' : 'Struk dicetak'}</span></td>
-        </tr>
-      `).join('');
+          <td><span class="st ${st}">${escV(meta.label)}</span></td>
+        </tr>`;
+      }).join('');
     }
 
     function selectOrder(id) {
       selOrderId = id;
       renderOrders();
+    }
+
+    async function advanceSelectedOrder() {
+      const selected = orders.find(o => o.id === selOrderId && normStatus(o.status) !== 'selesai');
+      if (!selected) return alert('Pilih salah satu pesanan dulu.');
+      const meta = statusMeta(selected.status);
+      if (!meta.next) return;
+      try {
+        const r = await fetch(`/api/carts/${myCart.id}/orders/${selected.id}/status`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ status: meta.next })
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Gagal memperbarui status pesanan');
+        if (meta.next === 'selesai') selOrderId = null;
+        await loadCartData();
+      } catch (err) {
+        alert(err.message);
+      }
     }
 
     async function printSelected() {

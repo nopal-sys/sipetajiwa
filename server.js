@@ -53,7 +53,6 @@ const saveCatalog = () => {
 };
 saveCatalog();
 
-
 // ---------- Database Customer (file terpisah: customers.json) ----------
 const CUSTOMER_FILE = path.join(__dirname, 'customers.json');
 let customerDb = fs.existsSync(CUSTOMER_FILE)
@@ -73,15 +72,28 @@ if (!Array.isArray(strukDb.receipts)) strukDb.receipts = [];
 const saveStruk = () => fs.writeFileSync(STRUK_FILE, JSON.stringify(strukDb, null, 2));
 saveStruk();
 
+const ORDER_STATUSES = ['verifikasi', 'sedang_dibuat', 'siap_diambil', 'selesai'];
+const ORDER_NEXT_STATUS = {
+  verifikasi: 'sedang_dibuat',
+  sedang_dibuat: 'siap_diambil',
+  siap_diambil: 'selesai',
+  selesai: null
+};
+const normalizeOrderStatus = st => (st === 'baru' ? 'verifikasi' : st);
+const serializeOrder = o => ({
+  ...o,
+  status: ORDER_STATUSES.includes(normalizeOrderStatus(o.status))
+    ? normalizeOrderStatus(o.status)
+    : 'verifikasi'
+});
+
 // ---------- Info Pembayaran (1 QRIS + 1 rekening untuk semua abang gerobak) ----------
-// Bisa diubah admin lewat Dashboard Admin > Pengaturan Pembayaran (tersimpan di payment.json).
-// Kalau belum pernah diubah, dipakai nilai default di bawah (QRIS default = public/qris.jpg).
 const PAYMENT_FILE = path.join(__dirname, 'payment.json');
 const PAYMENT_DEFAULT = {
   bank: 'BCA',
   accountName: 'Muhammad Naufal Arrafif',
   accountNumber: '123456789',
-  qrisFile: null,   // path gambar QRIS hasil upload admin (null = pakai /qris.jpg)
+  qrisFile: null,
   updatedAt: 0
 };
 let paymentDb = Object.assign({}, PAYMENT_DEFAULT);
@@ -250,7 +262,6 @@ app.post('/api/carts/:id/menu', auth, canCart, (req, res) => {
     return res.status(400).json({ error: 'Menu ini sudah ada di gerobak Anda' });
   }
 
-  // Menyalin data produk dari master katalog ke dalam menu gerobak beserta stok awal
   const cartItem = {
     id: uid(),
     productId: product.id,
@@ -258,7 +269,7 @@ app.post('/api/carts/:id/menu', auth, canCart, (req, res) => {
     price: product.price,
     image: product.image,
     available: true,
-    stock: 10 // Nilai default stok awal
+    stock: 10
   };
 
   req.cart.menu.push(cartItem);
@@ -269,11 +280,10 @@ app.post('/api/carts/:id/menu', auth, canCart, (req, res) => {
 app.patch('/api/carts/:id/menu/:itemId', auth, canCart, (req, res) => {
   const item = req.cart.menu.find(m => m.id === req.params.itemId);
   if (!item) return res.status(404).json({ error: 'Menu tidak ditemukan' });
-  
+
   if (req.body.available !== undefined) {
     item.available = !!req.body.available;
   }
-
 
   save();
   res.json(req.cart);
@@ -284,7 +294,6 @@ app.delete('/api/carts/:id/menu/:itemId', auth, canCart, (req, res) => {
   save();
   res.json(req.cart);
 });
-
 
 // ---------- Customer: Daftar, Masuk, Profil ----------
 const NAME_RE = /^[A-Za-z0-9]+-[A-Za-z]{3}$/; // contoh: nopal-sys, yono-tbt, roy-bty
@@ -404,6 +413,7 @@ app.post('/api/orders', custAuth, (req, res) => {
     save();
 
     const t = new Date(req.body.orderedAt);
+    const now = Date.now();
     const order = {
       id: uid(),
       code: 'SJ-' + uid().slice(0, 6).toUpperCase(),
@@ -413,28 +423,61 @@ app.post('/api/orders', custAuth, (req, res) => {
       total: lines.reduce((s, l) => s + l.subtotal, 0),
       method,
       proof: '/bukti_pembayaran/' + req.file.filename,
-      orderedAt: isNaN(t) || Math.abs(Date.now() - t) > 6 * 3600 * 1000 ? Date.now() : t.getTime(),
-      createdAt: Date.now(),
-      status: 'baru',
+      orderedAt: isNaN(t) || Math.abs(now - t) > 6 * 3600 * 1000 ? now : t.getTime(),
+      createdAt: now,
+      updatedAt: now,
+      status: 'verifikasi',
       printedAt: null,
+      completedAt: null,
       receiptId: null
     };
     strukDb.orders.push(order);
     saveStruk();
-    res.json(order);
+    res.json(serializeOrder(order));
   });
 });
 
 app.get('/api/customer/orders', custAuth, (req, res) =>
   res.json(strukDb.orders
     .filter(o => o.customerName === req.customer.name)
+    .map(serializeOrder)
     .sort((a, b) => b.createdAt - a.createdAt)));
 
-// ---------- Pesanan di Dashboard Abang & Cetak Struk ----------
+// ---------- Pesanan di Dashboard Abang, Update Status & Cetak Struk ----------
 app.get('/api/carts/:id/orders', auth, canCart, (req, res) =>
   res.json(strukDb.orders
     .filter(o => o.cartId === req.cart.id)
+    .map(serializeOrder)
     .sort((a, b) => b.createdAt - a.createdAt)));
+
+app.patch('/api/carts/:id/orders/:orderId/status', auth, canCart, (req, res) => {
+  const order = strukDb.orders.find(o => o.id === req.params.orderId && o.cartId === req.cart.id);
+  if (!order) return res.status(404).json({ error: 'Pesanan tidak ditemukan' });
+
+  const targetStatus = String((req.body || {}).status || '').trim();
+  if (!ORDER_STATUSES.includes(targetStatus)) {
+    return res.status(400).json({ error: 'Status pesanan tidak valid' });
+  }
+
+  const currentStatus = normalizeOrderStatus(order.status);
+  if (currentStatus === 'selesai') {
+    return res.status(400).json({ error: 'Pesanan sudah selesai' });
+  }
+
+  const expectedNext = ORDER_NEXT_STATUS[currentStatus];
+  if (targetStatus !== expectedNext) {
+    return res.status(400).json({ error: 'Perubahan status tidak sesuai urutan' });
+  }
+
+  const now = Date.now();
+  order.status = targetStatus;
+  order.updatedAt = now;
+  if (targetStatus === 'selesai' && !order.completedAt) {
+    order.completedAt = now;
+  }
+  saveStruk();
+  res.json(serializeOrder(order));
+});
 
 app.post('/api/carts/:id/orders/:orderId/print', auth, canCart, (req, res) => {
   const order = strukDb.orders.find(o => o.id === req.params.orderId && o.cartId === req.cart.id);
@@ -442,6 +485,7 @@ app.post('/api/carts/:id/orders/:orderId/print', auth, canCart, (req, res) => {
 
   let receipt = strukDb.receipts.find(r => r.id === order.receiptId);
   if (!receipt) {
+    const printedAt = Date.now();
     receipt = {
       id: uid(),
       no: 'STR-' + String(strukDb.receipts.length + 1).padStart(5, '0'),
@@ -449,15 +493,22 @@ app.post('/api/carts/:id/orders/:orderId/print', auth, canCart, (req, res) => {
       cartId: order.cartId, cartName: order.cartName, abang: order.abang,
       customerName: order.customerName, customerPhone: order.customerPhone,
       items: order.items, total: order.total, method: order.method,
-      orderedAt: order.orderedAt, printedAt: Date.now()
+      orderedAt: order.orderedAt, printedAt
     };
     strukDb.receipts.push(receipt);
     order.status = 'selesai';
-    order.printedAt = receipt.printedAt;
+    order.printedAt = printedAt;
+    order.completedAt = printedAt;
+    order.updatedAt = printedAt;
     order.receiptId = receipt.id;
     saveStruk();
+  } else if (normalizeOrderStatus(order.status) !== 'selesai') {
+    order.status = 'selesai';
+    order.completedAt = order.completedAt || receipt.printedAt || Date.now();
+    order.updatedAt = Date.now();
+    saveStruk();
   }
-  res.json({ order, receipt });
+  res.json({ order: serializeOrder(order), receipt });
 });
 
 const PORT = process.env.PORT || 3000;

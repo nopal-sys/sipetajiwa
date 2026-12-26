@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -1260,13 +1259,28 @@ body.cust .leaflet-top.leaflet-left {
   font-size: 11.5px;
   font-weight: 800;
   white-space: nowrap;
+  background: #FFF3C4;
+  color: #7A5F00;
+}
+
+.st-badge.verifikasi {
+  background: #FFF3C4;
+  color: #7A5F00;
+}
+
+.st-badge.sedang_dibuat {
+  background: var(--navy-l);
+  color: var(--navy);
+}
+
+.st-badge.siap_diambil {
   background: var(--ok-bg);
   color: var(--ok);
 }
 
 .st-badge.selesai {
-  background: var(--navy-l);
-  color: var(--navy);
+  background: #ECEAF4;
+  color: var(--mut);
 }
 
 .ord-hint {
@@ -1277,6 +1291,16 @@ body.cust .leaflet-top.leaflet-left {
   font-weight: 600;
   background: #FFF3C4;
   color: #7A5F00;
+}
+
+.ord-hint.sedang_dibuat {
+  background: var(--navy-l);
+  color: var(--navy);
+}
+
+.ord-hint.siap_diambil {
+  background: var(--ok-bg);
+  color: var(--ok);
 }
 </style>
 </head>
@@ -2063,6 +2087,29 @@ const fmtDT = t => new Date(t).toLocaleString('id-ID', {
   hour: '2-digit', minute: '2-digit'
 });
 
+const normCustOrderStatus = st => st === 'baru' ? 'verifikasi' : st;
+
+const CUST_ORDER_STATUS = {
+  verifikasi: {
+    label: 'Verifikasi',
+    hint: 'Bukti pembayaran sedang diverifikasi oleh abang gerobak.'
+  },
+  sedang_dibuat: {
+    label: 'Sedang dibuat',
+    hint: 'Pesananmu sedang dibuat oleh abang gerobak.'
+  },
+  siap_diambil: {
+    label: 'Siap diambil',
+    hint: 'Pesanan siap diambil! Tunjukkan layar ini ke abang gerobak.'
+  },
+  selesai: {
+    label: 'Selesai',
+    hint: ''
+  }
+};
+
+const custOrderMeta = st => CUST_ORDER_STATUS[normCustOrderStatus(st)] || CUST_ORDER_STATUS.verifikasi;
+
 async function capi(method, url, body) {
 
   const r = await fetch(url, {
@@ -2452,7 +2499,7 @@ async function saveOrder() {
 
     await refresh();
 
-    await UI.alert('Pesanan berhasil dikirim ke abang gerobak! Kopimu siap diambil. Tunjukkan di "Pesanan Saya" sebagai bukti.');
+    await UI.alert('Pesanan berhasil dikirim ke abang gerobak dan sedang diverifikasi! Pantau statusnya di "Pesanan Saya".');
 
     openMyOrders();
 
@@ -2490,7 +2537,7 @@ async function loadMyOrders() {
 
   const pg = $('myOrdPage');
 
-  const hero = ordHero('Pesanan Saya', 'Tunjukkan halaman ini ke abang gerobak', 'closeMyOrders()');
+  const hero = ordHero('Pesanan Saya', 'Pantau status pesananmu dan tunjukkan saat siap diambil', 'closeMyOrders()');
 
   let list;
 
@@ -2505,11 +2552,14 @@ async function loadMyOrders() {
 
   }
 
-  const cards = list.map(o => `<div class="op-card">
+  const cards = list.map(o => {
+    const st = normCustOrderStatus(o.status);
+    const meta = custOrderMeta(st);
+    return `<div class="op-card">
 
       <div class="ord-top">
         <b class="ord-code">${esc(o.code)}</b>
-        <span class="st-badge ${o.status}">${o.status === 'baru' ? 'Sudah dibayar · Siap diambil' : 'Selesai'}</span>
+        <span class="st-badge ${st}">${esc(meta.label)}</span>
       </div>
 
       <div class="op-row"><span>Nama</span><span>${esc(o.customerName)}</span></div>
@@ -2522,9 +2572,10 @@ async function loadMyOrders() {
       ${o.items.map(i => `<div class="op-row it"><span>${esc(i.name)} <b>×${i.qty}</b></span><span>${rp(i.subtotal)}</span></div>`).join('')}
       <div class="op-row op-total"><span>Total</span><span>${rp(o.total)}</span></div>
 
-      ${o.status === 'baru' ? '<p class="ord-hint">Tunjukkan layar ini ke abang gerobak untuk mengambil kopimu.</p>' : ''}
+      ${meta.hint ? `<p class="ord-hint ${st}">${esc(meta.hint)}</p>` : ''}
 
-    </div>`).join('');
+    </div>`;
+  }).join('');
 
   pg.innerHTML = `<div class="op-wrap">${hero}<div class="op-body">${
     cards || `<div class="empty"><span class="em">🧾</span><span class="mut">Belum ada pesanan.</span></div>`
