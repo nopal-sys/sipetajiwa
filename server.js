@@ -443,6 +443,89 @@ app.get('/api/customer/orders', custAuth, (req, res) =>
     .map(serializeOrder)
     .sort((a, b) => b.createdAt - a.createdAt)));
 
+// ---------- Transaksi Cash Walk-In (Kasir Abang) ----------
+app.post('/api/carts/:id/orders/cash', auth, canCart, (req, res) => {
+  const raw = (req.body || {}).items;
+  if (!Array.isArray(raw) || !raw.length) {
+    return res.status(400).json({ error: 'Pesanan kosong' });
+  }
+
+  const want = {};
+  for (const it of raw) {
+    const q = Number(it && it.qty);
+    if (!it || !it.id || !Number.isInteger(q) || q < 1) {
+      return res.status(400).json({ error: 'Jumlah pesanan tidak valid' });
+    }
+    want[it.id] = (want[it.id] || 0) + q;
+  }
+
+  const lines = [];
+  for (const id of Object.keys(want)) {
+    const m = req.cart.menu.find(x => x.id === id);
+    if (!m) return res.status(400).json({ error: 'Ada menu yang sudah tidak tersedia di gerobak ini' });
+    const stock = Number.isFinite(m.stock) ? m.stock : 0;
+    if (m.available === false || stock < 1) return res.status(400).json({ error: m.name + ' sudah habis' });
+    if (want[id] > stock) return res.status(400).json({ error: 'Stok ' + m.name + ' tinggal ' + stock });
+    lines.push({ menuId: m.id, name: m.name, price: m.price, qty: want[id], subtotal: m.price * want[id] });
+  }
+
+  for (const l of lines) {
+    const m = req.cart.menu.find(x => x.id === l.menuId);
+    m.stock -= l.qty;
+    if (m.stock <= 0) { m.stock = 0; m.available = false; }
+  }
+  req.cart.updated = Date.now();
+  save();
+
+  const now = Date.now();
+  const orderId = uid();
+  const code = 'SJ-' + uid().slice(0, 6).toUpperCase();
+  const total = lines.reduce((s, l) => s + l.subtotal, 0);
+
+  const receipt = {
+    id: uid(),
+    no: 'STR-' + String(strukDb.receipts.length + 1).padStart(5, '0'),
+    orderId,
+    orderCode: code,
+    cartId: req.cart.id,
+    cartName: req.cart.name,
+    abang: req.cart.abang,
+    customerName: 'Pembeli Langsung',
+    customerPhone: '-',
+    items: lines,
+    total,
+    method: 'cash',
+    orderedAt: now,
+    printedAt: now
+  };
+  strukDb.receipts.push(receipt);
+
+  const order = {
+    id: orderId,
+    code,
+    cartId: req.cart.id,
+    cartName: req.cart.name,
+    abang: req.cart.abang,
+    customerName: 'Pembeli Langsung',
+    customerPhone: '-',
+    items: lines,
+    total,
+    method: 'cash',
+    proof: null,
+    orderedAt: now,
+    createdAt: now,
+    updatedAt: now,
+    status: 'selesai',
+    printedAt: now,
+    completedAt: now,
+    receiptId: receipt.id
+  };
+  strukDb.orders.push(order);
+  saveStruk();
+
+  res.json({ order: serializeOrder(order), receipt });
+});
+
 // ---------- Pesanan di Dashboard Abang, Update Status & Cetak Struk ----------
 app.get('/api/carts/:id/orders', auth, canCart, (req, res) =>
   res.json(strukDb.orders

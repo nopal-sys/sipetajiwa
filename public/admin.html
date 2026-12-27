@@ -544,7 +544,7 @@
         });
         const res = await r.json();
         if (!r.ok) throw new Error(res.error || 'Gagal menambahkan gerobak');
-        
+
         $('cName').value = ''; $('cUser').value = ''; $('cPass').value = '';
         alert('Gerobak baru berhasil ditambahkan!');
         loadData();

@@ -282,6 +282,41 @@
       "printedAt": 1798315150582,
       "completedAt": 1798315150582,
       "receiptId": "9e0d8636200b"
+    },
+    {
+      "id": "8114b7becde8",
+      "code": "SJ-ED9DD9",
+      "cartId": "07e67039f6d6",
+      "cartName": "royyy",
+      "abang": "roy1",
+      "customerName": "Pembeli Langsung",
+      "customerPhone": "-",
+      "items": [
+        {
+          "menuId": "4d64f3101c74",
+          "name": "americano ice",
+          "price": 15000,
+          "qty": 2,
+          "subtotal": 30000
+        },
+        {
+          "menuId": "a7a26a8d306f",
+          "name": "es kopi susu",
+          "price": 25000,
+          "qty": 1,
+          "subtotal": 25000
+        }
+      ],
+      "total": 55000,
+      "method": "cash",
+      "proof": null,
+      "orderedAt": 1798397281885,
+      "createdAt": 1798397281885,
+      "updatedAt": 1798397281885,
+      "status": "selesai",
+      "printedAt": 1798397281885,
+      "completedAt": 1798397281885,
+      "receiptId": "0afd02e010af"
     }
   ],
   "receipts": [
@@ -466,6 +501,37 @@
       "method": "qris",
       "orderedAt": 1798315072610,
       "printedAt": 1798315150582
+    },
+    {
+      "id": "0afd02e010af",
+      "no": "STR-00008",
+      "orderId": "8114b7becde8",
+      "orderCode": "SJ-ED9DD9",
+      "cartId": "07e67039f6d6",
+      "cartName": "royyy",
+      "abang": "roy1",
+      "customerName": "Pembeli Langsung",
+      "customerPhone": "-",
+      "items": [
+        {
+          "menuId": "4d64f3101c74",
+          "name": "americano ice",
+          "price": 15000,
+          "qty": 2,
+          "subtotal": 30000
+        },
+        {
+          "menuId": "a7a26a8d306f",
+          "name": "es kopi susu",
+          "price": 25000,
+          "qty": 1,
+          "subtotal": 25000
+        }
+      ],
+      "total": 55000,
+      "method": "cash",
+      "orderedAt": 1798397281885,
+      "printedAt": 1798397281885
     }
   ]
 }

@@ -155,6 +155,21 @@
     .badge.on { background: var(--ok-bg); color: var(--ok); }
     .badge.off { background: #FFE1DF; color: var(--red-d); }
 
+    /* Kasir Cash (Walk-In) */
+    .pos-qty { display: inline-flex; align-items: center; gap: 8px; }
+    .pos-qbtn { width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 10px; background: var(--cream); color: var(--navy);
+                font: 800 16px/1 var(--font); cursor: pointer; display: grid; place-items: center; }
+    .pos-qbtn:hover:not(:disabled) { border-color: var(--red); background: var(--red-l); color: var(--red-d); }
+    .pos-qbtn:disabled { opacity: .35; cursor: not-allowed; }
+    .pos-qval { min-width: 24px; text-align: center; font-weight: 800; color: var(--navy); }
+    .pos-foot { margin-top: 18px; padding-top: 16px; border-top: 2px dashed var(--line); display: flex; flex-wrap: wrap;
+                justify-content: space-between; align-items: center; gap: 16px; }
+    .pos-sum small { display: block; font-size: 12px; font-weight: 700; color: var(--mut); }
+    .pos-sum b { font-size: 20px; font-weight: 800; color: var(--red-d); }
+    .pos-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pos-actions .btn { width: auto; min-width: 200px; }
+    .pos-actions .btn.ghost-btn { background: #F4EEE9; color: var(--ink); box-shadow: none; min-width: 120px; }
+
     /* Leaflet */
     .leaflet-marker-icon { filter: drop-shadow(0 5px 5px rgba(0,0,0,.3)); }
     .leaflet-bar { border: 0 !important; border-radius: 14px !important; overflow: hidden; box-shadow: 0 6px 20px rgba(27,31,107,.18) !important; }
@@ -275,6 +290,12 @@
           <a href="#" onclick="switchView('catalog', event)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
             Katalog Master Produk
+          </a>
+        </li>
+        <li class="nav-item" id="nav-kasir">
+          <a href="#" onclick="switchView('kasir', event)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 20h10M12 16v4M7 8h10M7 12h6"/></svg>
+            Tambah Pesanan
           </a>
         </li>
         <li class="nav-item" id="nav-orders">
@@ -408,7 +429,40 @@
       </div>
     </div>
 
-    <!-- 4. TAMPILAN PESANAN MASUK -->
+    <!-- 4. TAMPILAN KASIR (TRANSAKSI CASH WALK-IN) -->
+    <div id="view-kasir" class="view-section">
+      <div class="table-container">
+        <h3>Kasir (Transaksi Cash)</h3>
+        <p class="ord-note">Pilih menu yang dibeli pelanggan langsung di tempat, atur jumlahnya, lalu simpan transaksi cash.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Gambar</th>
+              <th>Nama Produk</th>
+              <th>Harga</th>
+              <th>Stok</th>
+              <th>Jumlah</th>
+              <th>Subtotal</th>
+            </tr>
+          </thead>
+          <tbody id="kasirBody">
+            <!-- Diisi otomatis dari JavaScript -->
+          </tbody>
+        </table>
+        <div class="pos-foot">
+          <div class="pos-sum">
+            <small id="kasirItemCount">0 item dipilih</small>
+            <b id="kasirTotal">Rp 0</b>
+          </div>
+          <div class="pos-actions">
+            <button type="button" class="btn ghost-btn" onclick="resetKasir()">Reset</button>
+            <button type="button" class="btn" id="kasirSubmitBtn" onclick="submitCashOrder()" disabled>Simpan Transaksi Cash</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. TAMPILAN PESANAN MASUK -->
     <div id="view-orders" class="view-section">
       <div class="table-container">
         <h3>Pesanan Masuk</h3>
@@ -468,6 +522,9 @@
 
       if (viewName === 'dashboard' && typeof map !== 'undefined') {
         setTimeout(() => map.invalidateSize(), 100);
+      }
+      if (viewName === 'kasir' && typeof renderKasir === 'function') {
+        renderKasir();
       }
     }
 
@@ -594,6 +651,7 @@
         renderStats();
         renderMap();
         renderVendorMenu();
+        renderKasir();
         loadOrders();
       } catch (e) {
         console.error('Gagal memperbarui data', e);
@@ -784,12 +842,116 @@
       $('locInfo').textContent = 'Belum membagikan lokasi.';
     }
 
+    // ---------- KASIR (TRANSAKSI CASH WALK-IN) ----------
+    let kasirQty = {}, kasirBusy = false;
+
+    function renderKasir() {
+      const tbody = $('kasirBody');
+      if (!tbody || !myCart) return;
+      const menu = myCart.menu || [];
+      const validIds = new Set(menu.map(m => m.id));
+      Object.keys(kasirQty).forEach(id => {
+        if (!validIds.has(id)) delete kasirQty[id];
+      });
+
+      if (!menu.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty">Belum ada menu di gerobak Anda.</td></tr>';
+        updateKasirSummary();
+        return;
+      }
+
+      tbody.innerHTML = menu.map(m => {
+        const stock = Number.isFinite(m.stock) ? m.stock : 0;
+        const canSell = m.available !== false && stock > 0;
+        const qty = canSell ? Math.min(kasirQty[m.id] || 0, stock) : 0;
+        kasirQty[m.id] = qty;
+        const sub = qty * Number(m.price || 0);
+        return `
+          <tr class="${!canSell ? 'soldout' : ''}">
+            <td>${m.image ? `<img class="thumb" src="${m.image}" alt="">` : '<span class="noimg">No<br>Image</span>'}</td>
+            <td><b>${escV(m.name)}</b>${!canSell ? '<span class="sold-tag">Habis</span>' : ''}</td>
+            <td><span class="price">${rpV(m.price)}</span></td>
+            <td><span class="stock ${stock === 0 ? 'zero' : (stock <= 5 ? 'low' : '')}">${stock}</span></td>
+            <td>
+              <div class="pos-qty">
+                <button type="button" class="pos-qbtn" onclick="changeKasirQty('${m.id}', -1)" ${qty <= 0 ? 'disabled' : ''}>−</button>
+                <span class="pos-qval">${qty}</span>
+                <button type="button" class="pos-qbtn" onclick="changeKasirQty('${m.id}', 1)" ${!canSell || qty >= stock ? 'disabled' : ''}>+</button>
+              </div>
+            </td>
+            <td><b>${rpV(sub)}</b></td>
+          </tr>`;
+      }).join('');
+      updateKasirSummary();
+    }
+
+    function changeKasirQty(itemId, delta) {
+      if (!myCart) return;
+      const item = (myCart.menu || []).find(m => m.id === itemId);
+      if (!item) return;
+      const stock = Number.isFinite(item.stock) ? item.stock : 0;
+      if (item.available === false || stock <= 0) return;
+      const next = Math.max(0, Math.min(stock, (kasirQty[itemId] || 0) + delta));
+      if (next === 0) delete kasirQty[itemId];
+      else kasirQty[itemId] = next;
+      renderKasir();
+    }
+
+    function resetKasir() {
+      kasirQty = {};
+      renderKasir();
+    }
+
+    function updateKasirSummary() {
+      const menu = (myCart && myCart.menu) || [];
+      let totalQty = 0, totalPrice = 0;
+      menu.forEach(m => {
+        const q = kasirQty[m.id] || 0;
+        if (q > 0) {
+          totalQty += q;
+          totalPrice += q * Number(m.price || 0);
+        }
+      });
+      $('kasirItemCount').textContent = totalQty + ' item dipilih';
+      $('kasirTotal').textContent = rpV(totalPrice);
+      $('kasirSubmitBtn').disabled = kasirBusy || totalQty === 0;
+    }
+
+    async function submitCashOrder() {
+      if (kasirBusy || !myCart) return;
+      const items = Object.entries(kasirQty)
+        .filter(([, qty]) => qty > 0)
+        .map(([id, qty]) => ({ id, qty }));
+      if (!items.length) return alert('Pilih minimal satu menu dulu.');
+
+      kasirBusy = true;
+      updateKasirSummary();
+      try {
+        const r = await fetch(`/api/carts/${myCart.id}/orders/cash`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ items })
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Gagal menyimpan transaksi cash');
+        kasirQty = {};
+        await loadCartData();
+        if (d.receipt) showStruk(d.receipt);
+        else alert('Transaksi cash berhasil dicatat!');
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        kasirBusy = false;
+        updateKasirSummary();
+      }
+    }
+
     // ---------- PESANAN MASUK, UPDATE STATUS & CETAK STRUK ----------
     let orders = [], selOrderId = null;
     const escV = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const rpV = n => 'Rp ' + Number(n).toLocaleString('id-ID');
     const fmtDT = t => new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-    const payLabel = m => m === 'qris' ? 'QRIS' : 'Transfer Bank BCA';
+    const payLabel = m => m === 'qris' ? 'QRIS' : (m === 'cash' ? 'Tunai' : 'Transfer Bank BCA');
     const normStatus = st => st === 'baru' ? 'verifikasi' : st;
     const ORDER_STATUS_META = {
       verifikasi: { label: 'Verifikasi', next: 'sedang_dibuat', nextLabel: 'Sedang dibuat' },
@@ -840,6 +1002,9 @@
       tbody.innerHTML = activeOrders.map(o => {
         const st = normStatus(o.status);
         const meta = statusMeta(st);
+        const proofCell = o.proof
+          ? `<a href="${escV(o.proof)}" target="_blank" rel="noopener"><img class="thumb" src="${escV(o.proof)}" alt="Bukti"></a>`
+          : '-';
         return `
         <tr class="ord-row ${o.id === selOrderId ? 'sel' : ''}" onclick="selectOrder('${o.id}')">
           <td><input type="radio" class="ord-radio" name="ordSel" ${o.id === selOrderId ? 'checked' : ''}></td>
@@ -849,7 +1014,7 @@
           <td>${fmtDT(o.orderedAt)}</td>
           <td><ul class="ord-items">${o.items.map(i => `<li>${i.qty}× ${escV(i.name)}</li>`).join('')}</ul><b>${rpV(o.total)}</b></td>
           <td>${payLabel(o.method)}</td>
-          <td><a href="${escV(o.proof)}" target="_blank" rel="noopener"><img class="thumb" src="${escV(o.proof)}" alt="Bukti"></a></td>
+          <td>${proofCell}</td>
           <td><span class="st ${st}">${escV(meta.label)}</span></td>
         </tr>`;
       }).join('');

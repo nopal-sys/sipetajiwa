@@ -32,7 +32,7 @@
   const rupiah = n => 'Rp' + Number(n).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const pad = n => String(n).padStart(2, '0');
   const cups = o => o.items.reduce((s, i) => s + i.qty, 0);
-  const payLabel = m => m === 'qris' ? 'QRIS' : 'Transfer Bank BCA';
+  const payLabel = m => m === 'qris' ? 'QRIS' : (m === 'cash' ? 'Tunai' : 'Transfer Bank BCA');
   const timeOf = o => new Date(o.orderedAt || o.createdAt);
 
   // ---------- 1. CSS ----------
