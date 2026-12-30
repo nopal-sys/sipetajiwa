@@ -12,7 +12,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 const uploadDir = path.join(__dirname, 'catalog', 'imagesmenu');
 if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
-}
+}  
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
